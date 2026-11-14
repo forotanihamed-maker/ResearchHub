@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
 import { ArrowLeft, Building2 } from "lucide-react";
+import { getDepartmentLabel } from "@/lib/validation";
 
 export default function AdminDepartmentsPage() {
   const [selected, setSelected] = useState<string[]>([]);
@@ -60,7 +61,7 @@ export default function AdminDepartmentsPage() {
                     key={department}
                     className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-800"
                   >
-                    {department}
+                    {getDepartmentLabel(department)}
                   </span>
                 ))}
               </div>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate, formatTimeAgo } from "@/lib/utils";
-import { PROJECT_TYPE_LABELS } from "@/lib/validation";
+import { PROJECT_TYPE_LABELS, getDepartmentLabel } from "@/lib/validation";
 import {
   Building2,
   CheckCircle2,
@@ -263,10 +263,10 @@ export default function AdminPage() {
           <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {departments.map((department) => (
               <div
-                key={department}
+                key={getDepartmentLabel(department)}
                 className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700"
               >
-                {department}
+                {getDepartmentLabel(department)}
               </div>
             ))}
             {!loading && departments.length === 0 && (
@@ -492,7 +492,7 @@ export default function AdminPage() {
                       <Status status={professor.professorStatus} />
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
-                      {professor.email} · {professor.department}
+                      {professor.email} · {getDepartmentLabel(professor.department)}
                     </p>
                   </div>
                   {professor.professorStatus === "pending" && (

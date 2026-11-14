@@ -160,6 +160,21 @@ export const DEPARTMENTS = [
 ] as const;
 export type Department = typeof DEPARTMENTS[number];
 
+// Keep the persisted department values unchanged; use English labels in the UI.
+export const DEPARTMENT_LABELS: Record<Department, string> = {
+  "مهندسی نرم‌افزار": "Software Engineering",
+  "هوش مصنوعی": "Artificial Intelligence",
+  "شبکه‌های کامپیوتری": "Computer Networks",
+  "معماری سیستم‌های کامپیوتری": "Computer Systems Architecture",
+  "امنیت اطلاعات": "Information Security",
+  "علوم داده": "Data Science",
+};
+
+export function getDepartmentLabel(department: string | null | undefined): string {
+  if (!department) return "";
+  return DEPARTMENT_LABELS[department as Department] ?? department;
+}
+
 export function isValidDepartment(value: unknown): value is Department {
   return (
     typeof value === "string" &&

@@ -15,6 +15,7 @@ import { X, Plus, Save, GraduationCap, Mail, KeyRound } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import {
   DEPARTMENTS,
+  getDepartmentLabel,
   PROGRAMMING_LANGUAGES,
   MAX_INTERESTS,
   INTEREST_MAX_LEN,
@@ -246,7 +247,7 @@ export default function ProfilePage() {
                     <option value="">Select a department</option>
                     {DEPARTMENTS.map((dept) => (
                       <option key={dept} value={dept}>
-                        {dept}
+                        {getDepartmentLabel(dept)}
                       </option>
                     ))}
                   </select>

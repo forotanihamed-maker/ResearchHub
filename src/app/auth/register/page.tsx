@@ -15,7 +15,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DEPARTMENTS } from "@/lib/validation";
+import { DEPARTMENTS, getDepartmentLabel } from "@/lib/validation";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -223,7 +223,7 @@ export default function RegisterPage() {
                 <option value="">Select a specialization</option>
                 {DEPARTMENTS.map((field) => (
                   <option key={field} value={field}>
-                    {field}
+                    {getDepartmentLabel(field)}
                   </option>
                 ))}
               </select>

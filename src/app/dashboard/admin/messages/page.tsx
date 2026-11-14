@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { TopBar } from "@/components/layout/TopBar";
+import { getDepartmentLabel } from "@/lib/validation";
 import { MessageSquare, Send, UserRound } from "lucide-react";
 
 interface Professor {
@@ -104,7 +105,7 @@ export default function AdminMessagesPage() {
                           {p.name}
                         </p>
                         <p className="truncate text-xs text-slate-500">
-                          {p.department}
+                          {getDepartmentLabel(p.department)}
                         </p>
                       </div>
                     </div>
@@ -119,7 +120,7 @@ export default function AdminMessagesPage() {
                 <div className="border-b border-slate-100 p-4">
                   <p className="font-semibold text-slate-900">{current.name}</p>
                   <p className="text-xs text-slate-500">
-                    {current.email} · {current.department}
+                    {current.email} · {getDepartmentLabel(current.department)}
                   </p>
                 </div>
                 <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-5">
