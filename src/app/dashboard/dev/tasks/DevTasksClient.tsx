@@ -13,8 +13,8 @@ import { ErrorState } from "@/components/ui/ErrorState";
 const STATUS_LABELS: Record<string, string> = {
   open: "Open",
   in_progress: "In Progress",
-  resolved: "حل‌شده",
-  dismissed: "ردشده",
+  resolved: "Resolved",
+  dismissed: "Rejected",
 };
 const SEVERITY_LABELS: Record<string, string> = {
   critical: "Critical",
@@ -110,12 +110,12 @@ function BudgetBar() {
     mutationFn: (killSwitch: boolean) => patchJson<BudgetResponse>("/api/dev/budget", { killSwitch }),
     onSuccess: (data) => qc.setQueryData(["dev-budget"], data),
   });
-  if (q.isLoading) return <Card><CardBody>Loading... بودجه…</CardBody></Card>;
+  if (q.isLoading) return <Card><CardBody>Loading budget…</CardBody></Card>;
   if (q.isError || !q.data?.budget) {
     return (
       <ErrorState
-        title="بودجه خوانده نشد"
-        description={q.error instanceof Error && q.error.message === "500" ? "خطای سرور؛ لاگ Vercel را ببینید." : undefined}
+        title="Could not load budget"
+        description={q.error instanceof Error && q.error.message === "500" ? "Server error; check Vercel logs." : undefined}
         onRetry={() => q.refetch()}
       />
     );
@@ -128,30 +128,30 @@ function BudgetBar() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-[200px] flex-1">
             <p className="text-sm text-slate-600">
-              هزینه‌ی ماه <bdi dir="ltr">{b.month}</bdi>: <b>${b.usedUsd.toFixed(4)}</b> از سقف <b>${b.capUsd.toFixed(2)}</b>
-              {" "}— {fa(q.data.runsThisMonth)} فراخوانی
+              Monthly cost <bdi dir="ltr">{b.month}</bdi>: <b>${b.usedUsd.toFixed(4)}</b> of the limit <b>${b.capUsd.toFixed(2)}</b>
+              {" "}— {fa(q.data.runsThisMonth)} calls
             </p>
             <div className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden" dir="ltr">
               <div className={pct > 80 ? "h-full bg-red-500" : "h-full bg-indigo-500"} style={{ width: `${pct}%` }} />
             </div>
-            {q.data.configError && <p className="mt-1 text-xs text-red-700">تنظیمات هوش مصنوعی روی سرور ناقص یا نامعتبر است (AI_PROVIDER، AI_BASE_URL، AI_MODEL_TRIAGE، AI_API_KEY)؛ پردازش خودکار تا اصلاح آن کار نمی‌کند.</p>}
-            {!q.data.enabled && <p className="mt-1 text-xs text-amber-700">AI_ENABLED=false روی سرور تنظیم شده است.</p>}
+            {q.data.configError && <p className="mt-1 text-xs text-red-700">AI server configuration is incomplete or invalid (AI_PROVIDER, AI_BASE_URL, AI_MODEL_TRIAGE, AI_API_KEY). Automatic processing will not work until fixed.</p>}
+            {!q.data.enabled && <p className="mt-1 text-xs text-amber-700">AI_ENABLED=false is set on the server.</p>}
           </div>
           <Button
             variant={b.killSwitch ? "success" : "danger"}
             size="sm"
             loading={toggle.isPending}
             onClick={() => {
-              if (!b.killSwitch && !window.confirm("پردازش خودکار هوش مصنوعی متوقف شود؟")) return;
+              if (!b.killSwitch && !window.confirm("Stop automatic AI processing?")) return;
               toggle.mutate(!b.killSwitch);
             }}
           >
             <Power size={14} />
-            {b.killSwitch ? "فعال‌سازی دوباره" : "توقف اضطراری"}
+            {b.killSwitch ? "Re-enable" : "Emergency stop"}
           </Button>
         </div>
-        {b.killSwitch && <p className="mt-2 text-sm text-red-700">توقف اضطراری روشن است؛ هیچ فراخوانی به مدل انجام نمی‌شود.</p>}
-        {toggle.isError && <p className="mt-2 text-sm text-red-700">تغییر انجام نشد.</p>}
+        {b.killSwitch && <p className="mt-2 text-sm text-red-700">Emergency stop is enabled; no model calls will be made.</p>}
+        {toggle.isError && <p className="mt-2 text-sm text-red-700">Change failed.</p>}
       </CardBody>
     </Card>
   );
@@ -200,7 +200,7 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
   }
 
   if (q.isLoading) return <Card><CardBody>Loading...…</CardBody></Card>;
-  if (q.isError || !q.data) return <ErrorState title="Details خوانده نشد" onRetry={() => q.refetch()} />;
+  if (q.isError || !q.data) return <ErrorState title="Could not load details" onRetry={() => q.refetch()} />;
   const { task, sources, runs } = q.data;
   return (
     <Card>
@@ -212,7 +212,7 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
         <div className="mt-2 flex flex-wrap gap-2">
           <Badge className={SEVERITY_STYLE[task.severity]}>{SEVERITY_LABELS[task.severity] ?? task.severity}</Badge>
           {task.category && <Badge variant="outline">{task.category}</Badge>}
-          <Badge variant="outline">Confidence: {task.confidence === null ? "نامشخص" : `${Math.round(task.confidence * 100)}٪`}</Badge>
+          <Badge variant="outline">Confidence: {task.confidence === null ? "Unknown" : `${Math.round(task.confidence * 100)}%`}</Badge>
         </div>
 
         <h3 className="mt-4 text-sm font-semibold text-slate-700">Summary</h3>
@@ -231,33 +231,33 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
             variant="outline"
             loading={analyze.isPending}
             onClick={() => {
-              if (window.confirm("تحلیل با کد انجام شود؟ بخش‌هایی از کد پروژه به سرویس هوش مصنوعی فرستاده می‌شود و هزینه دارد (معمولاً چند سنت).")) analyze.mutate();
+              if (window.confirm("Run code analysis? Parts of the project code will be sent to the AI service and may incur a cost (usually a few cents).")) analyze.mutate();
             }}
           >
-            تحلیل با کد
+            Analyze code
           </Button>
-          {analyze.isPending && <span className="mr-2 text-xs text-slate-500">ممکن است تا یک دقیقه طول بکشد…</span>}
+          {analyze.isPending && <span className="mr-2 text-xs text-slate-500">This may take up to one minute…</span>}
           {analyze.isSuccess && (
             <p className="mt-2 text-xs text-green-700">
-              انجام شد: {analyze.data.reads} فایل خوانده شد، هزینه ${analyze.data.costUsd.toFixed(4)}. نتیجه در «Suggestion رفع» آمده است.
+              Completed: {analyze.data.reads} files read; cost ${analyze.data.costUsd.toFixed(4)}. The result is available under “Fix Suggestion”.
             </p>
           )}
           {analyze.isError && <p className="mt-2 text-sm text-red-700">{analyze.error.message}</p>}
         </div>
 
-        <h3 className="mt-4 text-sm font-semibold text-slate-700">منبع</h3>
-        {sources.length === 0 && <p className="text-sm text-slate-500">منبعی Save نشده.</p>}
+        <h3 className="mt-4 text-sm font-semibold text-slate-700">Source</h3>
+        {sources.length === 0 && <p className="text-sm text-slate-500">No source has been saved.</p>}
         {sources.map((s) => (
           <div key={`${s.type}-${s.id}`} className="mt-1 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
             {s.type === "report" ? (
               <>
-                <p className="text-xs text-slate-500">گزارش #{s.id} · صفحه: <span dir="ltr">{s.pagePath}</span> · <bdi dir="ltr">{s.createdAt}</bdi></p>
+                <p className="text-xs text-slate-500">Report #{s.id} · Page: <span dir="ltr">{s.pagePath}</span> · <bdi dir="ltr">{s.createdAt}</bdi></p>
                 <p className="mt-1 whitespace-pre-wrap">{s.description}</p>
               </>
             ) : (
               <>
                 <p className="text-xs text-slate-500">
-                  خطای {s.source === "client" ? "مرورگر" : "سرور"} #{s.id} · <span dir="ltr">{s.route}</span> · {s.count} بار · آخرین: <bdi dir="ltr">{s.lastSeenAt}</bdi>
+                  Error {s.source === "client" ? "Browser" : "Server"} #{s.id} · <span dir="ltr">{s.route}</span> · {s.count} times · Last:  <bdi dir="ltr">{s.lastSeenAt}</bdi>
                 </p>
                 <p className="mt-1 whitespace-pre-wrap" dir="ltr">{s.message}</p>
               </>
@@ -267,7 +267,7 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
 
         {runs.length > 0 && (
           <p className="mt-3 text-xs text-slate-500">
-            تحلیل: {Object.entries(runs.reduce<Record<string, number>>((m, r) => ({ ...m, [r.model]: (m[r.model] ?? 0) + 1 }), {})).map(([model, n]) => `${model} ×${n}`).join("، ")} · هزینه (تخمینی) ${runs.reduce((n, r) => n + r.costUsd, 0).toFixed(5)}
+            Analysis: {Object.entries(runs.reduce<Record<string, number>>((m, r) => ({ ...m, [r.model]: (m[r.model] ?? 0) + 1 }), {})).map(([model, n]) => `${model} ×${n}`).join(", ")} · Estimated cost ${runs.reduce((n, r) => n + r.costUsd, 0).toFixed(5)}
           </p>
         )}
 
@@ -284,7 +284,7 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
             </Button>
           ))}
         </div>
-        {change.isError && <p className="mt-2 text-sm text-red-700">تغییر وضعیت انجام نشد.</p>}
+        {change.isError && <p className="mt-2 text-sm text-red-700">Could not update status.</p>}
         {(task.status === "resolved" || task.status === "dismissed") && (
           <div className="mt-3">
             <Button
@@ -292,30 +292,30 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
               variant="outline"
               loading={remove.isPending}
               onClick={() => {
-                if (window.confirm("این تسک برای همیشه Delete شود؟ (اگر منبعش یک خطا بوده، همان رویداد خطا هم پاک می‌شود. گزارش کاربر می‌ماند.)")) remove.mutate();
+                if (window.confirm("Permanently delete this task? (if it originated from an error, that error event will also be deleted. The user report will remain.)")) remove.mutate();
               }}
             >
-              Delete تسک
+              Delete task
             </Button>
-            {remove.isError && <p className="mt-2 text-sm text-red-700">Delete انجام نشد.</p>}
+            {remove.isError && <p className="mt-2 text-sm text-red-700">Deletion failed.</p>}
           </div>
         )}
 
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <h3 className="text-sm font-semibold text-slate-700">پرامپت رفع برای Claude</h3>
+          <h3 className="text-sm font-semibold text-slate-700">Fix prompt for Claude</h3>
           <p className="mt-1 text-xs text-slate-500">
-            متن آماده برای دادن به مدل کدنویسی. پیش از استفاده بخوانیدش؛ تحلیل خودکار فرضیه است.
+            A prompt ready for a coding model. Review it before use; automated analysis is only a hypothesis.
           </p>
           <div className="mt-2 flex gap-2">
             <Button size="sm" variant="outline" loading={makePrompt.isPending} onClick={() => makePrompt.mutate()}>
               <ClipboardCopy size={14} />
-              ساخت پرامپت
+              Generate prompt
             </Button>
             {promptText !== null && (
-              <Button size="sm" onClick={copyPrompt}>{copied ? "کپی شد ✓" : "کپی"}</Button>
+              <Button size="sm" onClick={copyPrompt}>{copied ? "Copied ✓" : "Copy"}</Button>
             )}
           </div>
-          {makePrompt.isError && <p className="mt-2 text-sm text-red-700">ساخت پرامپت انجام نشد.</p>}
+          {makePrompt.isError && <p className="mt-2 text-sm text-red-700">Could not generate prompt.</p>}
           {promptText !== null && (
             <textarea
               readOnly
@@ -349,21 +349,21 @@ export function DevTasksClient() {
 
   return (
     <>
-      <TopBar title="پنل Developer Assistant" subtitle="تسک‌های ساخته‌شده از گزارش‌ها و خطاها" />
+      <TopBar title="Developer Assistant" subtitle="Tasks created from reports and errors" />
       <div className="p-4 lg:p-8 space-y-4" dir="rtl">
         <BudgetBar />
 
         <div className="flex flex-wrap gap-2">
           <select className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={status}
-            onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="وضعیت">
-            <option value="">All‌ی وضعیت‌ها</option>
+            onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status">
+            <option value="">All statuses</option>
             {Object.entries(STATUS_LABELS).map(([v, l]) => (
               <option key={v} value={v}>{l}{q.data?.counts[v] ? ` (${fa(q.data.counts[v])})` : ""}</option>
             ))}
           </select>
           <select className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={severity}
             onChange={(e) => { setSeverity(e.target.value); setPage(1); }} aria-label="Priority">
-            <option value="">All‌ی Priority‌ها</option>
+            <option value="">All priorities</option>
             {Object.entries(SEVERITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
@@ -371,9 +371,9 @@ export function DevTasksClient() {
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-2">
             {q.isLoading && <p className="text-sm text-slate-500">Loading...…</p>}
-            {q.isError && <ErrorState title="فهرست خوانده نشد" onRetry={() => q.refetch()} />}
+            {q.isError && <ErrorState title="Could not load list" onRetry={() => q.refetch()} />}
             {q.data && q.data.tasks.length === 0 && (
-              <EmptyState icon={Bot} title="تسکی وجود ندارد" description="بعد از اجرای بعدی پردازشگر، تسک‌ها اینجا می‌آیند." />
+              <EmptyState icon={Bot} title="No tasks yet" description="Tasks will appear here after the next processor run." />
             )}
             {q.data?.tasks.map((t) => (
               <Card key={t.id} hover onClick={() => setSelected(t.id)} className={selected === t.id ? "ring-2 ring-indigo-400" : ""}>
@@ -390,8 +390,8 @@ export function DevTasksClient() {
             ))}
             {q.data && (page > 1 || q.data.hasMore) && (
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>قبلی</Button>
-                <Button size="sm" variant="outline" disabled={!q.data.hasMore} onClick={() => setPage(page + 1)}>بعدی</Button>
+                <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                <Button size="sm" variant="outline" disabled={!q.data.hasMore} onClick={() => setPage(page + 1)}>Next</Button>
               </div>
             )}
           </div>
@@ -400,7 +400,7 @@ export function DevTasksClient() {
             {selected !== null ? (
               <TaskDetail key={selected} id={selected} onClose={() => setSelected(null)} />
             ) : (
-              <p className="text-sm text-slate-500">برای دیدن جزئیات، یک تسک را انتخاب کنید.</p>
+              <p className="text-sm text-slate-500">Select a task to view its details.</p>
             )}
           </div>
         </div>

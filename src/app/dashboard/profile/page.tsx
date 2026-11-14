@@ -69,7 +69,7 @@ export default function ProfilePage() {
           interests,
         }),
       });
-      if (!res.ok) throw new Error("Updated Profile ناموفق بود");
+      if (!res.ok) throw new Error("Profile update failed");
       return res.json();
     },
     onSuccess: async () => {
@@ -113,7 +113,7 @@ export default function ProfilePage() {
     setPasswordFormError(null);
 
     if (!passwordForm.currentPassword || !passwordForm.newPassword) {
-      setPasswordFormError("لطفاً All‌ی فیلدهای رمز عبور را پر کنید");
+      setPasswordFormError("Please fill in all password fields");
       return;
     }
     if (passwordForm.newPassword.length < 8) {
@@ -203,7 +203,7 @@ export default function ProfilePage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
-                  عضویت از {formatDate(user.createdAt)}
+                  Member since {formatDate(user.createdAt)}
                 </p>
               </div>
             </div>
@@ -225,7 +225,7 @@ export default function ProfilePage() {
 
               <Input
                 label="Username"
-                placeholder="مثلاً hamed_404"
+                placeholder="e.g. hamed_404"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 helperText="3–30 characters; English letters, numbers, and _ only"
@@ -253,7 +253,7 @@ export default function ProfilePage() {
                 </div>
                 <Input
                   label="University"
-                  placeholder="مثلاً: University علم و صنعت ایران"
+                  placeholder="e.g. Iran University of Science and Technology"
                   value={form.university}
                   onChange={(e) =>
                     setForm({ ...form, university: e.target.value })
@@ -306,7 +306,7 @@ export default function ProfilePage() {
               <h3 className="font-semibold text-slate-900">Research Interests</h3>
               <p className="text-sm text-slate-500 mt-0.5">
                 Short tags such as “Machine Learning” or “Web Security” (up to{" "}
-                {MAX_INTERESTS} مورد)
+                {MAX_INTERESTS} items)
               </p>
             </div>
 
@@ -354,15 +354,15 @@ export default function ProfilePage() {
         <Card>
           <CardBody>
             <div className="mb-4">
-              <h3 className="font-semibold text-slate-900">تغییر رمز عبور</h3>
+              <h3 className="font-semibold text-slate-900">Change password</h3>
               <p className="text-sm text-slate-500 mt-0.5">
-                برای تعیین رمز عبور جدید، رمز عبور فعلی خود را نیز وارد کنید
+                Enter your current password to set a new one.
               </p>
             </div>
 
             <div className="space-y-3 max-w-sm">
               <Input
-                label="رمز عبور فعلی"
+                label="Current password"
                 type="password"
                 value={passwordForm.currentPassword}
                 onChange={(e) =>
@@ -373,7 +373,7 @@ export default function ProfilePage() {
                 }
               />
               <Input
-                label="رمز عبور جدید"
+                label="New password"
                 type="password"
                 value={passwordForm.newPassword}
                 onChange={(e) =>
@@ -384,7 +384,7 @@ export default function ProfilePage() {
                 }
               />
               <Input
-                label="تکرار رمز عبور جدید"
+                label="Confirm new password"
                 type="password"
                 value={passwordForm.confirmPassword}
                 onChange={(e) =>
@@ -405,7 +405,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3 justify-end mt-4">
               {passwordSaved && (
                 <span className="text-sm text-emerald-600 font-medium">
-                  ✓ رمز عبور Updated شد!
+                  ✓ Password updated!
                 </span>
               )}
               <Button
@@ -413,7 +413,7 @@ export default function ProfilePage() {
                 onClick={submitPasswordChange}
                 loading={passwordMutation.isPending}
               >
-                <KeyRound size={16} /> Updated رمز عبور
+                <KeyRound size={16} /> Updated Password
               </Button>
             </div>
           </CardBody>
@@ -422,21 +422,21 @@ export default function ProfilePage() {
         {/* Save button */}
         {mutation.isError && (
           <div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg border border-red-200">
-            ذخیره‌سازی ناموفق بود. لطفاً دوباره تلاش کنید.
+            Save failed. Please try again.
           </div>
         )}
 
         <div className="flex items-center gap-3 justify-end">
           {saved && (
             <span className="text-sm text-emerald-600 font-medium">
-              ✓ Profile ذخیره شد!
+              ✓ Profile saved!
             </span>
           )}
           <Button
             onClick={() => mutation.mutate()}
             loading={mutation.isPending}
           >
-            <Save size={16} /> ذخیره تغییرات
+            <Save size={16} /> Save changes
           </Button>
         </div>
       </div>

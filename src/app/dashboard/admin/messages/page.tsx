@@ -72,15 +72,15 @@ export default function AdminMessagesPage() {
   return (
     <div>
       <TopBar
-        title="پیام به استادان"
-        subtitle="ارتباط مستقیم با استادان Managed Departments شما"
+        title="Message faculty"
+        subtitle="Direct communication with faculty in your managed departments."
       />
       <main className="p-6 lg:p-8">
         <div className="grid h-[calc(100vh-180px)] min-h-[520px] grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-4">
           {" "}
           <aside className="border-b border-slate-200 lg:border-b-0 lg:border-e">
             <div className="border-b border-slate-100 p-4">
-              <p className="font-semibold text-slate-900">استادان</p>
+              <p className="font-semibold text-slate-900">Faculty</p>
               <p className="text-xs text-slate-500">Your departments only</p>
             </div>
             <div className="divide-y divide-slate-100 overflow-y-auto">

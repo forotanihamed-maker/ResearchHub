@@ -159,7 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail || !password) {
-      throw new Error("ایمیل و رمز عبور الزامی است");
+      throw new Error("Email and password are required");
     }
 
     const response = await fetch("/api/auth/login", {
@@ -193,12 +193,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!response.ok) {
-      throw new Error(getApiErrorMessage(data, "Sign in ناموفق بود"));
+      throw new Error(getApiErrorMessage(data, "Sign-in failed"));
     }
 
     if (!data.user) {
       console.error("Login API response:", data);
-      throw new Error("Sign in موفق بود اما اطلاعات کاربر دریافت نشد.");
+      throw new Error("Sign-in succeeded, but user information could not be retrieved.");
     }
 
     setUser(data.user);
@@ -251,17 +251,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!response.ok) {
-      throw new Error(getApiErrorMessage(data, "Sign up ناموفق بود"));
+      throw new Error(getApiErrorMessage(data, "Registration failed"));
     }
 
     if (data.pendingApproval) {
       throw new Error(
-        data.message || "حساب Faculty شما Pending Approve مدیر است."
+        data.message || "Your faculty account is pending administrator approval."
       );
     }
 
     if (!data.user) {
-      throw new Error("Sign up موفق بود اما اطلاعات کاربر دریافت نشد.");
+      throw new Error("Registration succeeded, but user information could not be retrieved.");
     }
 
     setUser(data.user);
@@ -287,7 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             message?: string;
           }>(response);
 
-          throw new Error(getApiErrorMessage(data, "Sign out ناموفق بود"));
+          throw new Error(getApiErrorMessage(data, "Sign-out failed"));
         } catch (error) {
           if (error instanceof Error) {
             throw error;

@@ -117,10 +117,10 @@ export default function DashboardPage() {
       value: stats?.totalProjects ?? 0,
       icon: FolderKanban,
       color: "bg-indigo-50 text-indigo-600",
-      desc: "مجموع تاکنون",
+      desc: "Total to date",
     },
     {
-      label: "پروژه‌های Open",
+      label: "Open projects",
       value: stats?.openProjects ?? 0,
       icon: BookOpen,
       color: "bg-emerald-50 text-emerald-600",
@@ -134,7 +134,7 @@ export default function DashboardPage() {
       desc: "Awaiting your review",
     },
     {
-      label: "اعضای تیم",
+      label: "Team members",
       value: stats?.totalMembers ?? 0,
       icon: Users,
       color: "bg-purple-50 text-purple-600",
@@ -144,32 +144,32 @@ export default function DashboardPage() {
 
   const studentStats = [
     {
-      label: "درخواست‌های ارسالی",
+      label: "Submitted applications",
       value: stats?.totalApplications ?? 0,
       icon: FileText,
       color: "bg-indigo-50 text-indigo-600",
-      desc: "مجموع Submitted",
+      desc: "Total submitted",
     },
     {
       label: "Pending",
       value: stats?.pendingApplications ?? 0,
       icon: Clock,
       color: "bg-amber-50 text-amber-600",
-      desc: "منتظر تصمیم",
+      desc: "Awaiting a decision",
     },
     {
-      label: "تأییدشده",
+      label: "Approved",
       value: stats?.approvedApplications ?? 0,
       icon: CheckCircle2,
       color: "bg-emerald-50 text-emerald-600",
-      desc: "درخواست‌های موفق",
+      desc: "Successful applications",
     },
     {
-      label: "پروژه‌های Member",
+      label: "Projects you’ve joined",
       value: stats?.projectsJoined ?? 0,
       icon: Users,
       color: "bg-purple-50 text-purple-600",
-      desc: "عضویت‌های فعال",
+      desc: "Active memberships",
     },
   ];
 
@@ -181,7 +181,7 @@ export default function DashboardPage() {
   return (
     <div>
       <TopBar
-        title={`خوش آمدید، ${user?.name?.split(" ")[0]} 👋`}
+        title={`Welcome, ${user?.name?.split(" ")[0]} 👋`}
         subtitle={`${user?.role === "professor" ? "Faculty" : "Student"} · ${
           user?.department || "University Research Platform"
         }`}
@@ -220,8 +220,8 @@ export default function DashboardPage() {
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
               <h2 className="font-semibold text-slate-900">
                 {user?.role === "professor"
-                  ? "پروژه‌های اخیر شما"
-                  : "پروژه‌های Open"}
+                  ? "Your recent projects"
+                  : "Open projects"}
               </h2>
               <Link
                 href={
@@ -247,13 +247,13 @@ export default function DashboardPage() {
                     size={32}
                     className="mx-auto mb-3 text-slate-300"
                   />
-                  <p>هنوز پروژه‌ای وجود ندارد</p>
+                  <p>No projects yet</p>
                   {user?.role === "professor" && (
                     <Link
                       href="/dashboard/my-projects/new"
                       className="mt-2 inline-block text-indigo-600 hover:underline text-xs"
                     >
-                      ساخت اولین پروژه ←
+                      Create your first project ←
                     </Link>
                   )}
                 </div>
@@ -325,7 +325,7 @@ export default function DashboardPage() {
                       href="/dashboard/projects"
                       className="mt-2 inline-block text-indigo-600 hover:underline text-xs"
                     >
-                      مرور پروژه‌های Open ←
+                      Browse open projects ←
                     </Link>
                   </div>
                 ) : (
@@ -357,7 +357,7 @@ export default function DashboardPage() {
           ) : (
             <Card>
               <div className="px-5 py-4 border-b border-slate-100">
-                <h2 className="font-semibold text-slate-900">آمار سریع</h2>
+                <h2 className="font-semibold text-slate-900">Quick stats</h2>
               </div>
               <CardBody className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
@@ -366,7 +366,7 @@ export default function DashboardPage() {
                       <BookOpen size={16} className="text-emerald-600" />
                     </div>
                     <span className="text-sm text-slate-700">
-                      پروژه‌های Open
+                      Open projects
                     </span>
                   </div>
                   <span className="font-bold text-slate-900">

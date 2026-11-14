@@ -48,18 +48,18 @@ export default function RegisterPage() {
         password: form.password,
         role: form.role as "professor" | "student",
         department: form.department,
-        university: "University علم و صنعت ایران",
+        university: "Iran University of Science and Technology",
         bio: form.bio,
       });
       if (form.role === "professor") {
         setError(
-          "Sign up Faculty انجام شد. حساب شما پس از Approve ادمین فعال می‌شود."
+          "Faculty registration submitted. Your account will be activated after administrator approval."
         );
         return;
       }
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Sign up ناموفق بود");
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -121,7 +121,7 @@ export default function RegisterPage() {
                   Faculty
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Save پروژه‌های پژوهشی
+                  Save research projects
                 </p>
               </button>
 
@@ -163,14 +163,14 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-3">
             <Input
               label="Full Name"
-              placeholder="مثلاً: دکتر علی محمدی"
+              placeholder="e.g. Dr. Ali Mohammadi"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
 
             <Input
-              label="ایمیل"
+              label="Email"
               type="email"
               placeholder="you@university.edu"
               value={form.email}
@@ -180,9 +180,9 @@ export default function RegisterPage() {
 
             <div className="relative">
               <Input
-                label="رمز عبور"
+                label="Password"
                 type={showPw ? "text" : "password"}
-                placeholder="حداقل ۸ کاراکتر"
+                placeholder="At least 8 characters"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 required
@@ -201,16 +201,16 @@ export default function RegisterPage() {
               <label className="block text-sm font-medium mb-1">University</label>
               <input
                 type="text"
-                value="University علم و صنعت ایران"
+                value="Iran University of Science and Technology"
                 disabled
                 className="w-full border rounded px-3 py-2 bg-gray-100 text-gray-700"
               />
             </div>
 
-            {/* گرایش مهندسی کامپیوتر */}
+            {/* Computer Engineering */}
             <div>
               <label className="block text-sm font-medium mb-1">
-                گرایش مهندسی کامپیوتر
+                Computer Engineering
               </label>
               <select
                 value={form.department}
@@ -220,7 +220,7 @@ export default function RegisterPage() {
                 required
                 className="w-full border rounded px-3 py-2"
               >
-                <option value="">انتخاب گرایش</option>
+                <option value="">Select a specialization</option>
                 {DEPARTMENTS.map((field) => (
                   <option key={field} value={field}>
                     {field}
@@ -246,7 +246,7 @@ export default function RegisterPage() {
           </form>
 
           <p className="text-center text-sm text-slate-600 mt-5">
-            قبلاً Sign up کرده‌اید؟{" "}
+            Already have an account?{" "}
             <Link
               href="/auth/login"
               className="text-indigo-600 hover:underline font-medium"

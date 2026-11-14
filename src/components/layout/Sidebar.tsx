@@ -135,7 +135,7 @@ export function Sidebar() {
           <button
             onClick={close}
             className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            aria-label="Close منو"
+            aria-label="Close menu"
           >
             <X size={18} />
           </button>

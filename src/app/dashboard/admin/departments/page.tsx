@@ -15,7 +15,7 @@ export default function AdminDepartmentsPage() {
     fetch("/api/admin/departments")
       .then((r) => r.json())
       .then((data) => setSelected(data.selected ?? []))
-      .catch(() => setMessage("دریافت Departments ناموفق بود"))
+      .catch(() => setMessage("Failed to load departments"))
       .finally(() => setLoaded(true));
   }, []);
 
@@ -43,8 +43,8 @@ export default function AdminDepartmentsPage() {
                   Managed Departments
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  دانشجویان، استادان و پروژه‌های خارج از این محدوده در Dashboard
-                  این مدیر نمایش داده نمی‌شوند.
+                  Students, faculty, and projects outside this scope will not appear in this administrator’s dashboard.
+                  
                 </p>
               </div>
             </div>

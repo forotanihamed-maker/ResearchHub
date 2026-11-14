@@ -82,7 +82,7 @@ export default function HomePage() {
 
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white mb-6 leading-tight">
               Make academic research
-              <span className="text-indigo-400"> more organized </span>و
+              <span className="text-indigo-400"> more organized </span> and
               <span className="text-purple-400"> more accessible </span>
               
             </h1>
@@ -90,7 +90,7 @@ export default function HomePage() {
             <p className="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto mb-10 leading-8">
               ResearchHub provides a unified space for faculty and student collaboration,
               research project discovery, application management, and team collaboration.
-              اعضای تیم طراحی شده است.
+              designed for team members.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -192,19 +192,19 @@ export default function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {[
                 {
-                  number: "۱",
+                  number: "1",
                   title: "Project Listing",
                   description:
                     "The faculty member adds the project topic, description, team capacity, and required information.",
                 },
                 {
-                  number: "۲",
+                  number: "2",
                   title: "Discover Opportunities",
                   description:
                     "Students browse available projects and find opportunities that fit their interests.",
                 },
                 {
-                  number: "۳",
+                  number: "3",
                   title: "Team Formation & Collaboration",
                   description:
                     "Once applications are approved, project members work and communicate in a shared workspace.",

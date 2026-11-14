@@ -45,9 +45,9 @@ interface Application {
 const STATUS_FILTERS = [
   { label: "All", value: "all" },
   { label: "Pending", value: "pending" },
-  { label: "تأییدشده", value: "approved" },
-  { label: "ردشده", value: "rejected" },
-  { label: "لغوشده", value: "cancelled" },
+  { label: "Approved", value: "approved" },
+  { label: "Rejected", value: "rejected" },
+  { label: "Cancelled", value: "cancelled" },
 ];
 
 const statusIcons: Record<string, React.ElementType> = {
@@ -175,7 +175,7 @@ export default function ApplicationsPage() {
             title={
               statusFilter === "all"
                 ? "You haven't submitted any applications yet"
-                : `درخواستی با وضعیت «${statusLabel(statusFilter)}» were not found`
+                : `No application with status “${statusLabel(statusFilter)}” was found`
             }
             description={
               statusFilter === "all"
@@ -246,7 +246,7 @@ export default function ApplicationsPage() {
                       {app.message && (
                         <div className="bg-slate-50 rounded-lg p-3 mb-3">
                           <p className="text-xs text-slate-600 italic">
-                            یادداشت شما: «{app.message}»
+                            Your note: «{app.message}»
                           </p>
                         </div>
                       )}

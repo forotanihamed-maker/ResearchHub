@@ -31,7 +31,7 @@ export default function MessagesPage() {
     enabled: !!user,
     queryFn: async () => {
       const res = await fetch("/api/projects?chat=true");
-      if (!res.ok) throw new Error("خطا در دریافت پروژه‌های تیمی");
+      if (!res.ok) throw new Error("Failed to load team projects");
       const json = (await res.json()) as { projects: ProjectMembership[] };
       return json.projects;
     },

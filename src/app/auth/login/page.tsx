@@ -10,20 +10,20 @@ import Link from "next/link";
 import { FlaskConical, Eye, EyeOff } from "lucide-react";
 
 // ============================================================
-// 📌 حساب‌های تستی — این لیست باید همیشه دقیقاً با ایمیل‌های
-// موجود در دیتابیس یکی باشد. برای بررسی سریع می‌توانید از
-// GET /api/seed?secret=...&action=list استفاده کنید (فقط خواندنی،
-// چیزی را تغییر نمی‌دهد).
+// Demo accounts — this list must always match the emails
+// in the database. To check them quickly, you can use
+// GET /api/seed?secret=...&action=list (read-only;
+// it does not change anything).
 // ============================================================
 const DEMO_ACCOUNTS = [
   {
-    label: "👨‍🏫 Faculty - دکتر علی محمدی",
+    label: "👨‍🏫 Faculty - Dr. Ali Mohammadi",
     email: "ali.mohammadi@university.edu",
     password: "professor123",
     role: "Professor",
   },
   {
-    label: "👩‍🏫 Faculty - دکتر سارا احمدی",
+    label: "👩‍🏫 Faculty - Dr. Sara Ahmadi",
     email: "sara.ahmadi@university.edu",
     password: "professor123",
     role: "Professor",
@@ -35,19 +35,19 @@ const DEMO_ACCOUNTS = [
     role: "Admin",
   },
   {
-    label: "🧑‍🎓 Student - رضا کریمی",
+    label: "🧑‍🎓 Student - Reza Karimi",
     email: "reza.karimi@student.edu",
     password: "student123",
     role: "Student",
   },
   {
-    label: "👩‍🎓 Student - مریم حسینی",
+    label: "👩‍🎓 Student - Maryam Hosseini",
     email: "maryam.hosseini@student.edu",
     password: "student123",
     role: "Student",
   },
   {
-    label: "🧑‍🎓 Student - امیر رضایی",
+    label: "🧑‍🎓 Student - Amir Rezaei",
     email: "amir.rezaei@student.edu",
     password: "student123",
     role: "Student",
@@ -70,7 +70,7 @@ export default function LoginPage() {
       await login(form.email, form.password);
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Sign in ناموفق بود");
+      setError(err instanceof Error ? err.message : "Sign-in failed");
     } finally {
       setLoading(false);
     }
@@ -96,7 +96,7 @@ export default function LoginPage() {
             <FlaskConical size={28} className="text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-1">ResearchHub</h1>
-          <p className="text-slate-400 text-sm">وارد حساب کاربری خود شوید</p>
+          <p className="text-slate-400 text-sm">Sign in to your account</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
@@ -105,7 +105,7 @@ export default function LoginPage() {
           {/* Demo Accounts */}
           <div className="mb-5 bg-slate-50 rounded-xl p-3 border border-slate-200">
             <p className="text-xs font-medium text-slate-500 mb-2">
-              🧪 حساب‌های آزمایشی (برای پرکردن فرم کلیک کنید):
+              🧪 Demo accounts (click to fill in the form):
             </p>
             <div className="flex flex-col gap-1.5">
               {DEMO_ACCOUNTS.map((acc) => (
@@ -128,7 +128,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="ایمیل"
+              label="Email"
               type="email"
               placeholder="you@university.edu"
               value={form.email}
@@ -138,9 +138,9 @@ export default function LoginPage() {
 
             <div className="relative">
               <Input
-                label="رمز عبور"
+                label="Password"
                 type={showPw ? "text" : "password"}
-                placeholder="رمز عبور خود را وارد کنید"
+                placeholder="Enter your password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 required
@@ -171,12 +171,12 @@ export default function LoginPage() {
           </form>
 
           <p className="text-center text-sm text-slate-600 mt-5">
-            حساب کاربری ندارید؟{" "}
+            Don’t have an account?{" "}
             <Link
               href="/auth/register"
               className="text-indigo-600 hover:underline font-medium"
             >
-              ساخت حساب جدید
+              Create an account
             </Link>
           </p>
         </div>

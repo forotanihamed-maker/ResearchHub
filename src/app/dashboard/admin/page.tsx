@@ -144,7 +144,7 @@ export default function AdminPage() {
       applyDashboardData(await fetchDashboardData());
     } catch {
       setError(
-        "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و Managed Departments خود را بررسی کنید."
+        "Failed to load administration data. Check your database connection and Managed Departments."
       );
     } finally {
       setLoading(false);
@@ -161,7 +161,7 @@ export default function AdminPage() {
       } catch {
         if (!cancelled) {
           setError(
-            "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و Managed Departments خود را بررسی کنید."
+            "Failed to load administration data. Check your database connection and Managed Departments."
           );
         }
       } finally {
@@ -190,11 +190,11 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Updated ناموفق بود");
+        throw new Error(data.error || "Update failed");
       }
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Updated ناموفق بود");
+      setError(err instanceof Error ? err.message : "Update failed");
     } finally {
       setActionId(null);
     }
@@ -202,12 +202,12 @@ export default function AdminPage() {
 
   return (
     <div>
-      <TopBar title="Admin Panel" subtitle="مدیریت دانشگاهی ResearchHub" />
+      <TopBar title="Admin Panel" subtitle="ResearchHub university administration" />
       <main className="p-6 lg:p-8 space-y-7">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
-              مدیریت
+              Management
             </p>
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
               Platform Overview
@@ -233,9 +233,9 @@ export default function AdminPage() {
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Metric title="دانشجویان" value={stats.students} icon={Users} />
+          <Metric title="Students" value={stats.students} icon={Users} />
           <Metric
-            title="استادان"
+            title="Faculty"
             value={stats.professors}
             icon={GraduationCap}
           />
@@ -253,7 +253,7 @@ export default function AdminPage() {
                 Managed Departments
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                Departments تخصیص‌یافته به این مدیر.
+                Departments assigned to this administrator.
               </p>
             </div>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
@@ -271,7 +271,7 @@ export default function AdminPage() {
             ))}
             {!loading && departments.length === 0 && (
               <p className="text-sm text-amber-700">
-                هنوز Department‌ای تخصیص داده نشده است.
+                No departments have been assigned yet.
               </p>
             )}
           </div>
@@ -280,28 +280,28 @@ export default function AdminPage() {
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
             <h3 className="font-semibold text-slate-900">
-              مرکز کنترل پروژه‌های دانشکده
+              Faculty Project Control Center
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              وضعیت Projects و items نیازمند توجه را در یک نگاه بررسی کنید — فقط
-              پروژه‌های Public که حداقل یکی از اعضایشان در Departments تحت
-              مدیریت شماست.
+              Review project statuses and items requiring attention at a glance — only
+              public projects with at least one member in departments under
+              your management.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
             <Metric
-              title="پروژه‌های فعال"
+              title="Active projects"
               value={overview.summary.active}
               icon={FlaskConical}
             />
             <Metric
-              title="پروژه‌های Completed"
+              title="Completed projects"
               value={overview.summary.completed}
               icon={CheckCircle2}
             />
             <Metric
-              title="پروژه‌های دارای ظرفیت"
+              title="Projects with open spots"
               value={overview.summary.capacityAvailable}
               icon={UserPlus}
             />
@@ -310,10 +310,10 @@ export default function AdminPage() {
           <div className="border-t border-slate-100 px-5 py-4">
             <h4 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
               <AlertTriangle size={15} className="text-amber-600" />
-              نیازمند توجه
+              Needs attention
             </h4>
             <p className="mt-0.5 text-xs text-slate-500">
-              این‌ها هشدارهای عملیاتی‌اند، نه لزوماً مشکل پروژه.
+              These are operational alerts, not necessarily project problems.
             </p>
           </div>
           <div className="divide-y divide-slate-100 border-t border-slate-100">
@@ -323,7 +323,7 @@ export default function AdminPage() {
               </div>
             ) : overview.attention.length === 0 ? (
               <div className="p-5 text-sm text-slate-500">
-                در حال حاضر موردی نیازمند توجه نیست.
+                Nothing currently requires attention.
               </div>
             ) : (
               overview.attention.map((p) => (
@@ -334,7 +334,7 @@ export default function AdminPage() {
 
           <div className="border-t border-slate-100 px-5 py-4">
             <h4 className="text-sm font-semibold text-slate-900">
-              فهرست پروژه‌های محدوده شما
+              Projects in your scope
             </h4>
           </div>
           <div className="divide-y divide-slate-100">
@@ -344,7 +344,7 @@ export default function AdminPage() {
               </div>
             ) : overview.projects.length === 0 ? (
               <div className="p-5 text-sm text-slate-500">
-                پروژه‌ای در محدوده Departments شما were not found.
+                No projects were found in your departments.
               </div>
             ) : (
               overview.projects.map((project) => (
@@ -376,12 +376,12 @@ export default function AdminPage() {
                         <span>Due Date: {formatDate(project.deadline)}</span>
                       )}
                       <span>
-                        آخرین فعالیت: {formatTimeAgo(project.lastActivityAt)}
+                        Last activity: {formatTimeAgo(project.lastActivityAt)}
                       </span>
                       {project.reasons.length > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700">
                           <AlertTriangle size={11} />
-                          نیازمند توجه
+                          Needs attention
                         </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">
@@ -400,11 +400,11 @@ export default function AdminPage() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h3 className="font-semibold text-slate-900">
-                All پروژه‌های پژوهشی
+                All research projects
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                نمای نظارتی سراسری University. این فهرست به محدوده Departments
-                مدیر محدود نیست.
+                University-wide oversight view. This list is not limited to the departments
+                managed by you.
               </p>
             </div>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
@@ -418,7 +418,7 @@ export default function AdminPage() {
               </div>
             ) : projects.length === 0 ? (
               <div className="p-6 text-sm text-slate-500">
-                پروژه‌ای were not found.
+                No projects were found.
               </div>
             ) : (
               projects.slice(0, 20).map((project) => (
@@ -458,9 +458,9 @@ export default function AdminPage() {
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h3 className="font-semibold text-slate-900">Approve استادان</h3>
+              <h3 className="font-semibold text-slate-900">Approve Faculty</h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                Sign up استادان در Managed Departments خود را بررسی کنید.
+                Review faculty registrations in your managed departments.
               </p>
             </div>
             {pending.length > 0 && (
@@ -476,7 +476,7 @@ export default function AdminPage() {
               </div>
             ) : professors.length === 0 ? (
               <div className="p-6 text-sm text-slate-500">
-                استادی در Managed Departments شما were not found.
+                No faculty members were found in your managed departments.
               </div>
             ) : (
               professors.map((professor) => (
@@ -511,7 +511,7 @@ export default function AdminPage() {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
                       >
                         <XCircle size={14} />
-                        رد
+                        Reject
                       </button>
                     </div>
                   )}
@@ -556,13 +556,13 @@ function Status({ status }: { status: Professor["professorStatus"] }) {
     return (
       <Badge className="bg-emerald-50 text-emerald-700">
         <CheckCircle2 size={12} />
-        تأییدشده
+        Approved
       </Badge>
     );
   return (
     <Badge className="bg-red-50 text-red-700">
       <XCircle size={12} />
-      ردشده
+      Rejected
     </Badge>
   );
 }
@@ -585,7 +585,7 @@ function AttentionRow({ project }: { project: FacultyProject }) {
         <p className="mt-1 text-xs text-slate-500">
           {project.memberCount}/{project.maxMembers} Member
           {project.deadline && ` · Due Date: ${formatDate(project.deadline)}`}
-          {` · آخرین فعالیت: ${formatTimeAgo(project.lastActivityAt)}`}
+          {` · Last activity: ${formatTimeAgo(project.lastActivityAt)}`}
         </p>
       </div>
       <ul className="flex shrink-0 flex-col gap-1">

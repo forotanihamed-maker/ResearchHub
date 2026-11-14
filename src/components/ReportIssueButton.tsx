@@ -16,7 +16,7 @@ export function ReportIssueButton() {
 
   async function submit() {
     if (description.trim().length < 10) {
-      setStatus("Description باید حداقل ۱۰ کاراکتر باشد.");
+      setStatus("Description must be at least 10 characters.");
       return;
     }
     setBusy(true);
@@ -29,7 +29,7 @@ export function ReportIssueButton() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setStatus(data.error ?? "Submit Report ناموفق بود.");
+        setStatus(data.error ?? "Failed to submit report..");
         return;
       }
       setStatus("Your report was submitted successfully.");
