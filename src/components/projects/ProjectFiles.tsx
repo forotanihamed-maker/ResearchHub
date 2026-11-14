@@ -69,7 +69,7 @@ export function ProjectFiles({
       });
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.error || "آپلود فایل ناموفق بود");
+        throw new Error(err?.error || "File upload failed");
       }
       return res.json();
     },
@@ -85,7 +85,7 @@ export function ProjectFiles({
       const res = await fetch(`/api/projects/${projectId}/files/${fileId}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("حذف فایل ناموفق بود");
+      if (!res.ok) throw new Error("Delete فایل ناموفق بود");
       return res.json();
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
@@ -123,7 +123,7 @@ export function ProjectFiles({
               onClick={() => fileInputRef.current?.click()}
               loading={uploadMutation.isPending}
             >
-              <Upload size={14} /> بارگذاری فایل
+              <Upload size={14} /> Upload File
             </Button>
           </>
         )}
@@ -143,7 +143,7 @@ export function ProjectFiles({
       ) : files.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">
           <FileText size={24} className="mx-auto mb-2 text-slate-300" />
-          هنوز فایلی بارگذاری نشده
+          No files uploaded yet
         </div>
       ) : (
         <div className="space-y-2">
@@ -167,7 +167,7 @@ export function ProjectFiles({
               <a
                 href={`/api/projects/${projectId}/files/${file.id}`}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
-                title="دانلود"
+                title="Download"
               >
                 <Download size={16} />
               </a>
@@ -176,7 +176,7 @@ export function ProjectFiles({
                   onClick={() => deleteMutation.mutate(file.id)}
                   disabled={deleteMutation.isPending}
                   className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                  title="حذف"
+                  title="Delete"
                 >
                   <Trash2 size={16} />
                 </button>

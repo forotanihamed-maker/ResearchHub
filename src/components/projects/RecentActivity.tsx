@@ -34,17 +34,17 @@ function describe(item: ActivityItem): string {
     case "task_status_changed":
       return `وضعیت ${title} را به «${item.detail}» تغییر داد`;
     case "task_deleted":
-      return `کار ${title} را حذف کرد`;
+      return `کار ${title} را Delete کرد`;
     case "task_reassigned":
-      return `مسئول ${title} را به ${item.detail} تغییر داد`;
+      return `Assignee ${title} را به ${item.detail} تغییر داد`;
     case "milestone_created":
       return `نقطه پیشرفت ${title} را ایجاد کرد`;
     case "milestone_reached":
       return `به نقطه پیشرفت ${title} رسید`;
     case "milestone_reverted":
-      return `نقطه پیشرفت ${title} را به حالت در انتظار بازگرداند`;
+      return `نقطه پیشرفت ${title} را به حالت Pending بازگرداند`;
     case "milestone_deleted":
-      return `نقطه پیشرفت ${title} را حذف کرد`;
+      return `نقطه پیشرفت ${title} را Delete کرد`;
     default:
       return `${title} را تغییر داد`;
   }
@@ -69,10 +69,10 @@ export function RecentActivity({ projectId }: { projectId: number }) {
       <CardBody>
         <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-900">
           <History size={16} className="text-slate-400" />
-          فعالیت‌های اخیر
+          Recent Activity
         </h3>
         {isLoading ? (
-          <p className="text-sm text-slate-500">در حال بارگذاری...</p>
+          <p className="text-sm text-slate-500">Loading...</p>
         ) : (
           <ul className="space-y-2.5">
             {activity.map((item) => (

@@ -41,17 +41,17 @@ function describeActivity(item: ActivityItem): string {
     case "task_status_changed":
       return `وضعیت ${title} را به «${item.detail}» تغییر داد`;
     case "task_deleted":
-      return `کار ${title} را حذف کرد`;
+      return `کار ${title} را Delete کرد`;
     case "task_reassigned":
-      return `مسئول ${title} را به ${item.detail} تغییر داد`;
+      return `Assignee ${title} را به ${item.detail} تغییر داد`;
     case "milestone_created":
       return `نقطه پیشرفت ${title} را ایجاد کرد`;
     case "milestone_reached":
       return `به نقطه پیشرفت ${title} رسید`;
     case "milestone_reverted":
-      return `نقطه پیشرفت ${title} را به حالت در انتظار بازگرداند`;
+      return `نقطه پیشرفت ${title} را به حالت Pending بازگرداند`;
     case "milestone_deleted":
-      return `نقطه پیشرفت ${title} را حذف کرد`;
+      return `نقطه پیشرفت ${title} را Delete کرد`;
     default:
       return `${title} را تغییر داد`;
   }
@@ -79,7 +79,7 @@ function ProgressBar({
         <span>
           {total > 0
             ? `${count} از ${total} (${percent}%)${extra ? ` · ${extra}` : ""}`
-            : "بدون مورد"}
+            : "None"}
         </span>
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -125,29 +125,29 @@ export function ProjectOverviewCard({
   return (
     <Card>
       <CardBody>
-        <h3 className="mb-4 font-semibold text-slate-900">نمای کلی پروژه</h3>
+        <h3 className="mb-4 font-semibold text-slate-900">Project Overview</h3>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-lg bg-slate-50 p-3 text-center">
-            <p className="text-xs text-slate-500">کل کارها</p>
+            <p className="text-xs text-slate-500">Total Tasks</p>
             <p className="mt-1 text-lg font-semibold text-slate-900">
               {overviewLoading ? "—" : overview?.tasks.total ?? 0}
             </p>
           </div>
           <div className="rounded-lg bg-blue-50 p-3 text-center">
-            <p className="text-xs text-blue-600">در حال انجام</p>
+            <p className="text-xs text-blue-600">In Progress</p>
             <p className="mt-1 text-lg font-semibold text-blue-700">
               {overviewLoading ? "—" : overview?.tasks.inProgress ?? 0}
             </p>
           </div>
           <div className="rounded-lg bg-emerald-50 p-3 text-center">
-            <p className="text-xs text-emerald-600">انجام‌شده</p>
+            <p className="text-xs text-emerald-600">Completed</p>
             <p className="mt-1 text-lg font-semibold text-emerald-700">
               {overviewLoading ? "—" : overview?.tasks.done ?? 0}
             </p>
           </div>
           <div className="rounded-lg bg-red-50 p-3 text-center">
-            <p className="text-xs text-red-600">عقب‌افتاده</p>
+            <p className="text-xs text-red-600">Overdue</p>
             <p className="mt-1 text-lg font-semibold text-red-700">
               {overviewLoading ? "—" : overview?.tasks.overdue ?? 0}
             </p>
@@ -156,13 +156,13 @@ export function ProjectOverviewCard({
 
         <div className="mt-4 space-y-3">
           <ProgressBar
-            label="پیشرفت کارها"
+            label="Task Progress"
             count={overview?.tasks.done ?? 0}
             total={overview?.tasks.total ?? 0}
             colorClass="bg-emerald-500"
           />
           <ProgressBar
-            label="پیشرفت نقاط پیشرفت"
+            label="Milestone Progress"
             count={overview?.milestones.reached ?? 0}
             total={overview?.milestones.total ?? 0}
             colorClass="bg-indigo-500"
@@ -179,7 +179,7 @@ export function ProjectOverviewCard({
           <div className="flex items-center gap-2 rounded-lg border border-slate-100 p-3">
             <Clock size={16} className="shrink-0 text-slate-400" />
             <div className="min-w-0">
-              <p className="text-xs text-slate-500">مهلت انجام</p>
+              <p className="text-xs text-slate-500">Due Date</p>
               {deadlineStatus ? (
                 <Badge
                   className={
@@ -193,7 +193,7 @@ export function ProjectOverviewCard({
                   {deadlineStatus.label}
                 </Badge>
               ) : (
-                <p className="text-sm text-slate-400">تعیین‌نشده</p>
+                <p className="text-sm text-slate-400">Unassigned</p>
               )}
             </div>
           </div>
@@ -204,14 +204,14 @@ export function ProjectOverviewCard({
             <div className="min-w-0">
               <p className="text-xs text-slate-500">آخرین نقطه پیشرفت</p>
               {overviewLoading ? (
-                <p className="text-sm text-slate-400">در حال بارگذاری...</p>
+                <p className="text-sm text-slate-400">Loading...</p>
               ) : overview?.latestMilestone ? (
                 <p className="truncate text-sm font-medium text-slate-800">
                   {overview.latestMilestone.title} ·{" "}
                   {formatDate(overview.latestMilestone.reachedAt)}
                 </p>
               ) : (
-                <p className="text-sm text-slate-400">هنوز ثبت نشده</p>
+                <p className="text-sm text-slate-400">هنوز Save نشده</p>
               )}
             </div>
           </div>
@@ -220,18 +220,18 @@ export function ProjectOverviewCard({
         {!overviewLoading && overview && overview.tasks.overdue > 0 && (
           <div className="mt-4 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
             <AlertTriangle size={15} />
-            {overview.tasks.overdue} کار از مهلت خودش عقب‌تر است
+            {overview.tasks.overdue} کار از Deadline خودش عقب‌تر است
           </div>
         )}
 
         <div className="mt-4 border-t border-slate-100 pt-3">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <ListTodo size={13} /> فعالیت‌های اخیر
+            <ListTodo size={13} /> Recent Activity
           </p>
           {activityLoading ? (
-            <p className="text-sm text-slate-400">در حال بارگذاری...</p>
+            <p className="text-sm text-slate-400">Loading...</p>
           ) : recentActivity.length === 0 ? (
-            <p className="text-sm text-slate-400">هنوز فعالیتی ثبت نشده</p>
+            <p className="text-sm text-slate-400">هنوز فعالیتی Save نشده</p>
           ) : (
             <ul className="space-y-1.5">
               {recentActivity.map((item) => (

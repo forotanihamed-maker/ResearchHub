@@ -11,8 +11,8 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  title: "ریسرچ‌هاب — سامانه پژوهشی دانشگاه",
-  description: "ارتباط استاد و دانشجو برای پروژه‌های پژوهشی مشترک",
+  title: "ResearchHub — University Research Platform",
+  description: "A platform for faculty and students to discover, manage, and collaborate on research projects.",
 };
 
 export default function RootLayout({
@@ -21,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="en" dir="ltr">
       <body className={vazirmatn.className}>
         <QueryProvider>
           <AuthProvider>{children}</AuthProvider>

@@ -27,7 +27,7 @@ export default function DashboardLayout({
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-indigo-600 animate-pulse" />
           <p className="text-sm text-slate-500">
-            در حال بارگذاری ResearchHub...
+            Loading... ResearchHub...
           </p>
         </div>
       </div>

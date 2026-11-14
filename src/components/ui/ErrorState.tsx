@@ -18,8 +18,8 @@ interface ErrorStateProps {
  * before) silently hides real failures from the user.
  */
 export function ErrorState({
-  title = "خطایی رخ داد",
-  description = "دریافت اطلاعات ناموفق بود. لطفاً دوباره تلاش کنید.",
+  title = "Something went wrong",
+  description = "Unable to load data. Please try again.",
   onRetry,
   className,
 }: ErrorStateProps) {
@@ -37,7 +37,7 @@ export function ErrorState({
       <p className="text-sm text-slate-500 max-w-xs mb-4">{description}</p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
-          تلاش دوباره
+          Try Again
         </Button>
       )}
     </div>

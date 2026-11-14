@@ -11,16 +11,16 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 
 const STATUS_LABELS: Record<string, string> = {
-  open: "باز",
-  in_progress: "در حال انجام",
+  open: "Open",
+  in_progress: "In Progress",
   resolved: "حل‌شده",
   dismissed: "ردشده",
 };
 const SEVERITY_LABELS: Record<string, string> = {
-  critical: "بحرانی",
-  high: "زیاد",
-  medium: "متوسط",
-  low: "کم",
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
 };
 const SEVERITY_STYLE: Record<string, string> = {
   critical: "bg-red-100 text-red-800 border-red-200",
@@ -110,7 +110,7 @@ function BudgetBar() {
     mutationFn: (killSwitch: boolean) => patchJson<BudgetResponse>("/api/dev/budget", { killSwitch }),
     onSuccess: (data) => qc.setQueryData(["dev-budget"], data),
   });
-  if (q.isLoading) return <Card><CardBody>در حال بارگذاری بودجه…</CardBody></Card>;
+  if (q.isLoading) return <Card><CardBody>Loading... بودجه…</CardBody></Card>;
   if (q.isError || !q.data?.budget) {
     return (
       <ErrorState
@@ -199,28 +199,28 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
     }
   }
 
-  if (q.isLoading) return <Card><CardBody>در حال بارگذاری…</CardBody></Card>;
-  if (q.isError || !q.data) return <ErrorState title="جزئیات خوانده نشد" onRetry={() => q.refetch()} />;
+  if (q.isLoading) return <Card><CardBody>Loading...…</CardBody></Card>;
+  if (q.isError || !q.data) return <ErrorState title="Details خوانده نشد" onRetry={() => q.refetch()} />;
   const { task, sources, runs } = q.data;
   return (
     <Card>
       <CardBody>
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-bold text-slate-900">{task.title}</h2>
-          <button type="button" className="text-sm text-slate-500" onClick={onClose}>بستن</button>
+          <button type="button" className="text-sm text-slate-500" onClick={onClose}>Close</button>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <Badge className={SEVERITY_STYLE[task.severity]}>{SEVERITY_LABELS[task.severity] ?? task.severity}</Badge>
           {task.category && <Badge variant="outline">{task.category}</Badge>}
-          <Badge variant="outline">اطمینان: {task.confidence === null ? "نامشخص" : `${Math.round(task.confidence * 100)}٪`}</Badge>
+          <Badge variant="outline">Confidence: {task.confidence === null ? "نامشخص" : `${Math.round(task.confidence * 100)}٪`}</Badge>
         </div>
 
-        <h3 className="mt-4 text-sm font-semibold text-slate-700">خلاصه</h3>
+        <h3 className="mt-4 text-sm font-semibold text-slate-700">Summary</h3>
         <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{task.summary}</p>
 
         {task.suggestedFix && (
           <>
-            <h3 className="mt-4 text-sm font-semibold text-slate-700">پیشنهاد رفع (فقط پیشنهاد)</h3>
+            <h3 className="mt-4 text-sm font-semibold text-slate-700">Suggested Fix (recommendation only)</h3>
             <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{task.suggestedFix}</p>
           </>
         )}
@@ -239,14 +239,14 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
           {analyze.isPending && <span className="mr-2 text-xs text-slate-500">ممکن است تا یک دقیقه طول بکشد…</span>}
           {analyze.isSuccess && (
             <p className="mt-2 text-xs text-green-700">
-              انجام شد: {analyze.data.reads} فایل خوانده شد، هزینه ${analyze.data.costUsd.toFixed(4)}. نتیجه در «پیشنهاد رفع» آمده است.
+              انجام شد: {analyze.data.reads} فایل خوانده شد، هزینه ${analyze.data.costUsd.toFixed(4)}. نتیجه در «Suggestion رفع» آمده است.
             </p>
           )}
           {analyze.isError && <p className="mt-2 text-sm text-red-700">{analyze.error.message}</p>}
         </div>
 
         <h3 className="mt-4 text-sm font-semibold text-slate-700">منبع</h3>
-        {sources.length === 0 && <p className="text-sm text-slate-500">منبعی ثبت نشده.</p>}
+        {sources.length === 0 && <p className="text-sm text-slate-500">منبعی Save نشده.</p>}
         {sources.map((s) => (
           <div key={`${s.type}-${s.id}`} className="mt-1 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
             {s.type === "report" ? (
@@ -292,12 +292,12 @@ function TaskDetail({ id, onClose }: { id: number; onClose: () => void }) {
               variant="outline"
               loading={remove.isPending}
               onClick={() => {
-                if (window.confirm("این تسک برای همیشه حذف شود؟ (اگر منبعش یک خطا بوده، همان رویداد خطا هم پاک می‌شود. گزارش کاربر می‌ماند.)")) remove.mutate();
+                if (window.confirm("این تسک برای همیشه Delete شود؟ (اگر منبعش یک خطا بوده، همان رویداد خطا هم پاک می‌شود. گزارش کاربر می‌ماند.)")) remove.mutate();
               }}
             >
-              حذف تسک
+              Delete تسک
             </Button>
-            {remove.isError && <p className="mt-2 text-sm text-red-700">حذف انجام نشد.</p>}
+            {remove.isError && <p className="mt-2 text-sm text-red-700">Delete انجام نشد.</p>}
           </div>
         )}
 
@@ -349,28 +349,28 @@ export function DevTasksClient() {
 
   return (
     <>
-      <TopBar title="پنل دستیار توسعه‌دهنده" subtitle="تسک‌های ساخته‌شده از گزارش‌ها و خطاها" />
+      <TopBar title="پنل Developer Assistant" subtitle="تسک‌های ساخته‌شده از گزارش‌ها و خطاها" />
       <div className="p-4 lg:p-8 space-y-4" dir="rtl">
         <BudgetBar />
 
         <div className="flex flex-wrap gap-2">
           <select className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={status}
             onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="وضعیت">
-            <option value="">همه‌ی وضعیت‌ها</option>
+            <option value="">All‌ی وضعیت‌ها</option>
             {Object.entries(STATUS_LABELS).map(([v, l]) => (
               <option key={v} value={v}>{l}{q.data?.counts[v] ? ` (${fa(q.data.counts[v])})` : ""}</option>
             ))}
           </select>
           <select className="rounded-lg border border-slate-300 px-3 py-2 text-sm" value={severity}
-            onChange={(e) => { setSeverity(e.target.value); setPage(1); }} aria-label="اولویت">
-            <option value="">همه‌ی اولویت‌ها</option>
+            onChange={(e) => { setSeverity(e.target.value); setPage(1); }} aria-label="Priority">
+            <option value="">All‌ی Priority‌ها</option>
             {Object.entries(SEVERITY_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-2">
-            {q.isLoading && <p className="text-sm text-slate-500">در حال بارگذاری…</p>}
+            {q.isLoading && <p className="text-sm text-slate-500">Loading...…</p>}
             {q.isError && <ErrorState title="فهرست خوانده نشد" onRetry={() => q.refetch()} />}
             {q.data && q.data.tasks.length === 0 && (
               <EmptyState icon={Bot} title="تسکی وجود ندارد" description="بعد از اجرای بعدی پردازشگر، تسک‌ها اینجا می‌آیند." />

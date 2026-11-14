@@ -73,7 +73,7 @@ export default function AdminMessagesPage() {
     <div>
       <TopBar
         title="پیام به استادان"
-        subtitle="ارتباط مستقیم با استادان گروه‌های آموزشی تحت مدیریت شما"
+        subtitle="ارتباط مستقیم با استادان Managed Departments شما"
       />
       <main className="p-6 lg:p-8">
         <div className="grid h-[calc(100vh-180px)] min-h-[520px] grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-4">
@@ -81,11 +81,11 @@ export default function AdminMessagesPage() {
           <aside className="border-b border-slate-200 lg:border-b-0 lg:border-e">
             <div className="border-b border-slate-100 p-4">
               <p className="font-semibold text-slate-900">استادان</p>
-              <p className="text-xs text-slate-500">فقط گروه‌های آموزشی شما</p>
+              <p className="text-xs text-slate-500">Your departments only</p>
             </div>
             <div className="divide-y divide-slate-100 overflow-y-auto">
               {loading ? (
-                <p className="p-4 text-sm text-slate-500">در حال بارگذاری...</p>
+                <p className="p-4 text-sm text-slate-500">Loading...</p>
               ) : (
                 professors.map((p) => (
                   <button
@@ -127,7 +127,7 @@ export default function AdminMessagesPage() {
                     <div className="flex h-full items-center justify-center text-center text-slate-400">
                       <div>
                         <MessageSquare size={34} className="mx-auto mb-2" />
-                        <p className="text-sm">هنوز پیامی ارسال نشده</p>
+                        <p className="text-sm">No messages yet</p>
                       </div>
                     </div>
                   ) : (
@@ -156,7 +156,7 @@ export default function AdminMessagesPage() {
                           send();
                         }
                       }}
-                      placeholder="پیام خود را بنویسید..."
+                      placeholder="Write your message..."
                       className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-400"
                     />
                     <button
@@ -171,7 +171,7 @@ export default function AdminMessagesPage() {
               </>
             ) : (
               <div className="flex h-full items-center justify-center text-slate-400">
-                برای شروع گفتگو یک استاد را انتخاب کنید.
+                Select a faculty member to start a conversation.
               </div>
             )}
           </section>

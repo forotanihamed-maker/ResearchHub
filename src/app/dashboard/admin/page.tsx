@@ -144,7 +144,7 @@ export default function AdminPage() {
       applyDashboardData(await fetchDashboardData());
     } catch {
       setError(
-        "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و گروه‌های آموزشی تحت مدیریت خود را بررسی کنید."
+        "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و Managed Departments خود را بررسی کنید."
       );
     } finally {
       setLoading(false);
@@ -161,7 +161,7 @@ export default function AdminPage() {
       } catch {
         if (!cancelled) {
           setError(
-            "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و گروه‌های آموزشی تحت مدیریت خود را بررسی کنید."
+            "دریافت اطلاعات مدیریت ناموفق بود. اتصال دیتابیس و Managed Departments خود را بررسی کنید."
           );
         }
       } finally {
@@ -190,11 +190,11 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "به‌روزرسانی ناموفق بود");
+        throw new Error(data.error || "Updated ناموفق بود");
       }
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "به‌روزرسانی ناموفق بود");
+      setError(err instanceof Error ? err.message : "Updated ناموفق بود");
     } finally {
       setActionId(null);
     }
@@ -202,7 +202,7 @@ export default function AdminPage() {
 
   return (
     <div>
-      <TopBar title="پنل مدیریت" subtitle="مدیریت دانشگاهی ResearchHub" />
+      <TopBar title="Admin Panel" subtitle="مدیریت دانشگاهی ResearchHub" />
       <main className="p-6 lg:p-8 space-y-7">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -210,18 +210,18 @@ export default function AdminPage() {
               مدیریت
             </p>
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              نمای کلی دانشگاه
+              Platform Overview
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              کاربران محدود به گروه‌های آموزشی تخصیص‌یافته هستند؛ پروژه‌ها برای
-              نظارت سراسری دانشگاه قابل مشاهده‌اند.
+              Users are limited to their assigned departments; projects are visible for
+              university-wide oversight.
             </p>
           </div>
           <Link
             href="/dashboard/admin/departments"
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
           >
-            <Building2 size={16} /> مدیریت گروه‌های آموزشی{" "}
+            <Building2 size={16} /> Manage Departments{" "}
             <ArrowLeft size={15} />
           </Link>
         </div>
@@ -240,7 +240,7 @@ export default function AdminPage() {
             icon={GraduationCap}
           />
           <Metric
-            title="کل پروژه‌ها"
+            title="Total Projects"
             value={stats.projects}
             icon={FlaskConical}
           />
@@ -250,10 +250,10 @@ export default function AdminPage() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h3 className="font-semibold text-slate-900">
-                گروه‌های آموزشی تحت مدیریت
+                Managed Departments
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                گروه‌های آموزشی تخصیص‌یافته به این مدیر.
+                Departments تخصیص‌یافته به این مدیر.
               </p>
             </div>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
@@ -271,7 +271,7 @@ export default function AdminPage() {
             ))}
             {!loading && departments.length === 0 && (
               <p className="text-sm text-amber-700">
-                هنوز گروه آموزشی‌ای تخصیص داده نشده است.
+                هنوز Department‌ای تخصیص داده نشده است.
               </p>
             )}
           </div>
@@ -283,8 +283,8 @@ export default function AdminPage() {
               مرکز کنترل پروژه‌های دانشکده
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              وضعیت پروژه‌ها و موارد نیازمند توجه را در یک نگاه بررسی کنید — فقط
-              پروژه‌های عمومی که حداقل یکی از اعضایشان در گروه‌های آموزشی تحت
+              وضعیت Projects و items نیازمند توجه را در یک نگاه بررسی کنید — فقط
+              پروژه‌های Public که حداقل یکی از اعضایشان در Departments تحت
               مدیریت شماست.
             </p>
           </div>
@@ -296,7 +296,7 @@ export default function AdminPage() {
               icon={FlaskConical}
             />
             <Metric
-              title="پروژه‌های تکمیل‌شده"
+              title="پروژه‌های Completed"
               value={overview.summary.completed}
               icon={CheckCircle2}
             />
@@ -319,7 +319,7 @@ export default function AdminPage() {
           <div className="divide-y divide-slate-100 border-t border-slate-100">
             {loading ? (
               <div className="p-5 text-sm text-slate-500">
-                در حال بارگذاری...
+                Loading...
               </div>
             ) : overview.attention.length === 0 ? (
               <div className="p-5 text-sm text-slate-500">
@@ -340,11 +340,11 @@ export default function AdminPage() {
           <div className="divide-y divide-slate-100">
             {loading ? (
               <div className="p-5 text-sm text-slate-500">
-                در حال بارگذاری...
+                Loading...
               </div>
             ) : overview.projects.length === 0 ? (
               <div className="p-5 text-sm text-slate-500">
-                پروژه‌ای در محدوده گروه‌های آموزشی شما یافت نشد.
+                پروژه‌ای در محدوده Departments شما were not found.
               </div>
             ) : (
               overview.projects.map((project) => (
@@ -370,10 +370,10 @@ export default function AdminPage() {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-slate-500">
                       <span>
-                        {project.memberCount}/{project.maxMembers} عضو
+                        {project.memberCount}/{project.maxMembers} Member
                       </span>
                       {project.deadline && (
-                        <span>مهلت انجام: {formatDate(project.deadline)}</span>
+                        <span>Due Date: {formatDate(project.deadline)}</span>
                       )}
                       <span>
                         آخرین فعالیت: {formatTimeAgo(project.lastActivityAt)}
@@ -385,7 +385,7 @@ export default function AdminPage() {
                         </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">
-                          بدون مورد
+                          None
                         </span>
                       )}
                     </div>
@@ -400,10 +400,10 @@ export default function AdminPage() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h3 className="font-semibold text-slate-900">
-                همه پروژه‌های پژوهشی
+                All پروژه‌های پژوهشی
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                نمای نظارتی سراسری دانشگاه. این فهرست به محدوده گروه‌های آموزشی
+                نمای نظارتی سراسری University. این فهرست به محدوده Departments
                 مدیر محدود نیست.
               </p>
             </div>
@@ -414,11 +414,11 @@ export default function AdminPage() {
           <div className="divide-y divide-slate-100">
             {loading ? (
               <div className="p-6 text-sm text-slate-500">
-                در حال بارگذاری پروژه‌ها...
+                Loading... Projects...
               </div>
             ) : projects.length === 0 ? (
               <div className="p-6 text-sm text-slate-500">
-                پروژه‌ای یافت نشد.
+                پروژه‌ای were not found.
               </div>
             ) : (
               projects.slice(0, 20).map((project) => (
@@ -444,9 +444,9 @@ export default function AdminPage() {
                     </div>
                     <div className="flex shrink-0 gap-3 text-xs text-slate-500">
                       <span>
-                        {project.memberCount}/{project.maxMembers} عضو
+                        {project.memberCount}/{project.maxMembers} Member
                       </span>
-                      <span>{project.pendingApplications} در انتظار</span>
+                      <span>{project.pendingApplications} Pending</span>
                     </div>
                   </div>
                 </Link>
@@ -458,25 +458,25 @@ export default function AdminPage() {
         <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h3 className="font-semibold text-slate-900">تأیید استادان</h3>
+              <h3 className="font-semibold text-slate-900">Approve استادان</h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                ثبت‌نام استادان در گروه‌های آموزشی تحت مدیریت خود را بررسی کنید.
+                Sign up استادان در Managed Departments خود را بررسی کنید.
               </p>
             </div>
             {pending.length > 0 && (
               <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                {pending.length} در انتظار
+                {pending.length} Pending
               </span>
             )}
           </div>
           <div className="divide-y divide-slate-100">
             {loading ? (
               <div className="p-6 text-sm text-slate-500">
-                در حال بارگذاری...
+                Loading...
               </div>
             ) : professors.length === 0 ? (
               <div className="p-6 text-sm text-slate-500">
-                استادی در گروه‌های آموزشی تحت مدیریت شما یافت نشد.
+                استادی در Managed Departments شما were not found.
               </div>
             ) : (
               professors.map((professor) => (
@@ -503,7 +503,7 @@ export default function AdminPage() {
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                       >
                         <CheckCircle2 size={14} />
-                        تأیید
+                        Approve
                       </button>
                       <button
                         disabled={actionId === professor.id}
@@ -549,7 +549,7 @@ function Status({ status }: { status: Professor["professorStatus"] }) {
     return (
       <Badge className="bg-amber-50 text-amber-700">
         <Clock3 size={12} />
-        در انتظار
+        Pending
       </Badge>
     );
   if (status === "approved")
@@ -583,8 +583,8 @@ function AttentionRow({ project }: { project: FacultyProject }) {
           {project.creatorName} · {project.creatorDepartment}
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          {project.memberCount}/{project.maxMembers} عضو
-          {project.deadline && ` · مهلت انجام: ${formatDate(project.deadline)}`}
+          {project.memberCount}/{project.maxMembers} Member
+          {project.deadline && ` · Due Date: ${formatDate(project.deadline)}`}
           {` · آخرین فعالیت: ${formatTimeAgo(project.lastActivityAt)}`}
         </p>
       </div>
@@ -603,8 +603,8 @@ function AttentionRow({ project }: { project: FacultyProject }) {
 }
 function ProjectStatus({ status }: { status: AdminProject["status"] }) {
   if (status === "open")
-    return <Badge className="bg-emerald-50 text-emerald-700">باز</Badge>;
+    return <Badge className="bg-emerald-50 text-emerald-700">Open</Badge>;
   if (status === "in_progress")
-    return <Badge className="bg-blue-50 text-blue-700">در حال انجام</Badge>;
-  return <Badge className="bg-slate-100 text-slate-700">تکمیل‌شده</Badge>;
+    return <Badge className="bg-blue-50 text-blue-700">In Progress</Badge>;
+  return <Badge className="bg-slate-100 text-slate-700">Completed</Badge>;
 }

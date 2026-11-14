@@ -47,7 +47,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
   const [attachError, setAttachError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // د.۱۱ — ویرایش/حذف پیام: فقط برای پیام خود کاربر (isOwn)، همیشه با
+  // د.۱۱ — ویرایش/Delete پیام: فقط برای پیام خود کاربر (isOwn)، همیشه با
   // بررسی مالکیت در سرور، صرف‌نظر از این‌که UI چه دکمه‌ای نشان می‌دهد.
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
   const [editContent, setEditContent] = useState("");
@@ -128,8 +128,8 @@ export function ChatPanel({ projectId }: { projectId: number }) {
     sendMutation.mutate({ content: message.trim() });
   };
 
-  // د.۲ — همان پیام، فقط با نوع «به‌روزرسانی پیشرفت» تا در چت متمایز نمایش
-  // داده شود (شبیه یک خلاصه‌ی کوچک از پیشرفت کار، نه یک پیام گفتگوی معمولی).
+  // د.۲ — همان پیام، فقط با نوع «Updated پیشرفت» تا در چت متمایز نمایش
+  // داده شود (شبیه یک Summary‌ی کوچک از پیشرفت کار، نه یک پیام گفتگوی معمولی).
   const handleSendProgress = () => {
     if (!message.trim()) return;
     sendMutation.mutate({ content: message.trim(), type: "progress_update" });
@@ -146,12 +146,12 @@ export function ChatPanel({ projectId }: { projectId: number }) {
       });
       const msgData = await msgRes.json();
       if (!msgRes.ok) {
-        throw new Error(msgData?.error || "ارسال پیام ناموفق بود");
+        throw new Error(msgData?.error || "Submitted پیام ناموفق بود");
       }
       const messageId = msgData.message.id as number;
 
-      // ۲. فایل را با اشاره به همان پیام آپلود می‌کنیم تا در چت به آن
-      // پیام لینک شود و مستقیم از داخل حباب قابل دانلود باشد.
+      // ۲. فایل را با اشاره به همان پیام آپلود می‌ تا در چت به آن
+      // پیام لینک شود و مستقیم از داخل حباب قابل Download باشد.
       const formData = new FormData();
       formData.append("file", file);
       formData.append("context", "chat");
@@ -197,7 +197,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
         method: "DELETE",
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.error || "حذف پیام ناموفق بود");
+      if (!res.ok) throw new Error(data?.error || "Delete پیام ناموفق بود");
       return data;
     },
     onSuccess: () => {
@@ -222,7 +222,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
   };
 
   const handleDeleteMessage = (id: number) => {
-    if (window.confirm("این پیام حذف شود؟")) {
+    if (window.confirm("این پیام Delete شود؟")) {
       deleteMessageMutation.mutate(id);
     }
   };
@@ -249,7 +249,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
       {/* Header */}
       <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
         <MessageSquare size={18} className="text-indigo-600" />
-        <h3 className="font-semibold text-slate-900">گفتگوی تیم</h3>
+        <h3 className="font-semibold text-slate-900">Team Chat</h3>
         <span className="text-xs text-slate-400 ms-1">
           · {messages.length} پیام
         </span>
@@ -259,13 +259,13 @@ export function ChatPanel({ projectId }: { projectId: number }) {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {isLoading ? (
           <div className="flex items-center justify-center h-full text-slate-400 text-sm">
-            در حال بارگذاری پیام‌ها...
+            Loading... Messages...
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-slate-400">
             <MessageSquare size={40} className="mb-3 text-slate-200" />
-            <p className="text-sm font-medium">هنوز پیامی ارسال نشده</p>
-            <p className="text-xs">اولین نفری باشید که سلام می‌کند! 👋</p>
+            <p className="text-sm font-medium">No messages yet</p>
+            <p className="text-xs">Be the first to say hello! 👋</p>
           </div>
         ) : (
           messages.map((msg, idx) => {
@@ -273,7 +273,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
             const prevMsg = messages[idx - 1];
             const showAvatar = !prevMsg || prevMsg.senderId !== msg.senderId;
 
-            // د.۲ — پیام‌های «به‌روزرسانی پیشرفت» شبیه یک رویداد کوتاه در
+            // د.۲ — پیام‌های «Updated پیشرفت» شبیه یک رویداد کوتاه در
             // وسط گفتگو نمایش داده می‌شوند، نه یک حباب چت معمولی — همان
             // حسی که یک تاریخچه‌ی commit به آدم می‌دهد.
             if (msg.type === "progress_update") {
@@ -287,7 +287,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-emerald-700 font-medium">
-                        {isOwn ? "شما" : msg.senderName} پیشرفت ثبت کرد ·{" "}
+                        {isOwn ? "شما" : msg.senderName} پیشرفت Save کرد ·{" "}
                         {formatTimeAgo(msg.createdAt)}
                       </p>
                       {isEditing ? (
@@ -332,7 +332,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
                         <button
                           onClick={() => handleDeleteMessage(msg.id)}
                           className="text-emerald-600 hover:text-red-600 p-1"
-                          title="حذف"
+                          title="Delete"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -404,7 +404,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
                         <button
                           onClick={() => handleDeleteMessage(msg.id)}
                           className="text-slate-500 hover:text-red-600 p-1"
-                          title="حذف"
+                          title="Delete"
                         >
                           <Trash2 size={12} />
                         </button>
@@ -520,7 +520,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="پیامی بنویسید... (Enter برای ارسال)"
+            placeholder="پیامی بنویسید... (Enter برای Submitted)"
             rows={1}
             className="flex-1 resize-none rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
@@ -537,7 +537,7 @@ export function ChatPanel({ projectId }: { projectId: number }) {
             onClick={handleSendProgress}
             disabled={!message.trim() || sendMutation.isPending}
             className="self-end"
-            title="ثبت پیشرفت"
+            title="Save پیشرفت"
           >
             <CheckCircle2 size={16} />
           </Button>

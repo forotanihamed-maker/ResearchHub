@@ -193,12 +193,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!response.ok) {
-      throw new Error(getApiErrorMessage(data, "ورود ناموفق بود"));
+      throw new Error(getApiErrorMessage(data, "Sign in ناموفق بود"));
     }
 
     if (!data.user) {
       console.error("Login API response:", data);
-      throw new Error("ورود موفق بود اما اطلاعات کاربر دریافت نشد.");
+      throw new Error("Sign in موفق بود اما اطلاعات کاربر دریافت نشد.");
     }
 
     setUser(data.user);
@@ -251,17 +251,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (!response.ok) {
-      throw new Error(getApiErrorMessage(data, "ثبت‌نام ناموفق بود"));
+      throw new Error(getApiErrorMessage(data, "Sign up ناموفق بود"));
     }
 
     if (data.pendingApproval) {
       throw new Error(
-        data.message || "حساب استاد شما در انتظار تأیید مدیر است."
+        data.message || "حساب Faculty شما Pending Approve مدیر است."
       );
     }
 
     if (!data.user) {
-      throw new Error("ثبت‌نام موفق بود اما اطلاعات کاربر دریافت نشد.");
+      throw new Error("Sign up موفق بود اما اطلاعات کاربر دریافت نشد.");
     }
 
     setUser(data.user);
@@ -287,7 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             message?: string;
           }>(response);
 
-          throw new Error(getApiErrorMessage(data, "خروج از حساب ناموفق بود"));
+          throw new Error(getApiErrorMessage(data, "Sign out ناموفق بود"));
         } catch (error) {
           if (error instanceof Error) {
             throw error;

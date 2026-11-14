@@ -33,9 +33,9 @@ interface Member {
 }
 
 const STATUS_LABEL: Record<Task["status"], string> = {
-  todo: "انجام‌نشده",
-  in_progress: "در حال انجام",
-  done: "انجام‌شده",
+  todo: "To do",
+  in_progress: "In Progress",
+  done: "Completed",
 };
 
 const STATUS_BADGE: Record<Task["status"], string> = {
@@ -45,9 +45,9 @@ const STATUS_BADGE: Record<Task["status"], string> = {
 };
 
 const PRIORITY_LABEL: Record<Task["priority"], string> = {
-  low: "کم",
-  medium: "متوسط",
-  high: "زیاد",
+  low: "Low",
+  medium: "Medium",
+  high: "High",
 };
 
 const PRIORITY_BADGE: Record<Task["priority"], string> = {
@@ -111,7 +111,7 @@ export function TasksPanel({
         }),
       });
       const resData = await res.json();
-      if (!res.ok) throw new Error(resData.error || "ساخت کار ناموفق بود");
+      if (!res.ok) throw new Error(resData.error || "Failed to create task");
       return resData;
     },
     onSuccess: () => {
@@ -176,21 +176,21 @@ export function TasksPanel({
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <ListTodo size={18} className="text-indigo-600" />
-          <h3 className="font-semibold text-slate-900">کارها</h3>
+          <h3 className="font-semibold text-slate-900">Tasks</h3>
           <span className="text-xs text-slate-400">· {tasks.length} کار</span>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus size={16} /> کار جدید
+          <Plus size={16} /> New Task
         </Button>
       </div>
 
       <div className="divide-y divide-slate-100">
         {isLoading ? (
-          <div className="p-6 text-sm text-slate-500">در حال بارگذاری...</div>
+          <div className="p-6 text-sm text-slate-500">Loading...</div>
         ) : tasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-slate-400">
             <ListTodo size={40} className="mb-3 text-slate-200" />
-            <p className="text-sm font-medium">هنوز کاری ثبت نشده</p>
+            <p className="text-sm font-medium">هنوز کاری Save نشده</p>
           </div>
         ) : (
           tasks.map((task) => {
@@ -206,11 +206,11 @@ export function TasksPanel({
                         {task.title}
                       </p>
                       <Badge className={PRIORITY_BADGE[task.priority]}>
-                        اولویت: {PRIORITY_LABEL[task.priority]}
+                        Priority: {PRIORITY_LABEL[task.priority]}
                       </Badge>
                       {overdue && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
-                          <AlertTriangle size={11} /> مهلت گذشته
+                          <AlertTriangle size={11} /> Overdue
                         </span>
                       )}
                     </div>
@@ -220,11 +220,11 @@ export function TasksPanel({
                       </p>
                     )}
                     <p className="mt-2 text-xs text-slate-400">
-                      مسئول: {task.assigneeName ?? "تعیین‌نشده"} · سازنده:{" "}
+                      Assignee: {task.assigneeName ?? "Unassigned"} · Created by:{" "}
                       {task.creatorName}
                       {task.dueDate &&
-                        ` · مهلت: ${formatDate(task.dueDate)}`}
-                      {` · به‌روزرسانی ${formatTimeAgo(task.updatedAt)}`}
+                        ` · Deadline: ${formatDate(task.dueDate)}`}
+                      {` · Updated ${formatTimeAgo(task.updatedAt)}`}
                     </p>
                   </div>
 
@@ -254,7 +254,7 @@ export function TasksPanel({
                     {isOwner && (
                       <button
                         type="button"
-                        title="حذف کار"
+                        title="Delete کار"
                         onClick={() => deleteMutation.mutate(task.id)}
                         className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                       >
@@ -272,17 +272,17 @@ export function TasksPanel({
       <Modal
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="کار جدید"
+        title="New Task"
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <Input
-            label="عنوان کار"
+            label="Task Title"
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             required
           />
           <Textarea
-            label="توضیح (اختیاری)"
+            label="Description (optional)"
             rows={3}
             value={form.description}
             onChange={(e) =>
@@ -291,7 +291,7 @@ export function TasksPanel({
           />
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              مسئول (اختیاری)
+              Assignee (optional)
             </label>
             <select
               className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
@@ -300,7 +300,7 @@ export function TasksPanel({
                 setForm({ ...form, assigneeId: e.target.value })
               }
             >
-              <option value="">تعیین‌نشده</option>
+              <option value="">Unassigned</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -311,7 +311,7 @@ export function TasksPanel({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                اولویت
+                Priority
               </label>
               <select
                 className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
@@ -333,7 +333,7 @@ export function TasksPanel({
               </select>
             </div>
             <Input
-              label="مهلت (اختیاری)"
+              label="Due Date (optional)"
               type="date"
               value={form.dueDate}
               onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
@@ -350,7 +350,7 @@ export function TasksPanel({
               variant="outline"
               onClick={() => setCreateOpen(false)}
             >
-              لغو
+              Cancel
             </Button>
             <Button type="submit" loading={createMutation.isPending}>
               ساخت کار

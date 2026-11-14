@@ -69,7 +69,7 @@ export default function ProfilePage() {
           interests,
         }),
       });
-      if (!res.ok) throw new Error("به‌روزرسانی پروفایل ناموفق بود");
+      if (!res.ok) throw new Error("Updated Profile ناموفق بود");
       return res.json();
     },
     onSuccess: async () => {
@@ -91,7 +91,7 @@ export default function ProfilePage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "تغییر رمز عبور ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "Failed to change password");
       return data;
     },
     onSuccess: () => {
@@ -113,15 +113,15 @@ export default function ProfilePage() {
     setPasswordFormError(null);
 
     if (!passwordForm.currentPassword || !passwordForm.newPassword) {
-      setPasswordFormError("لطفاً همه‌ی فیلدهای رمز عبور را پر کنید");
+      setPasswordFormError("لطفاً All‌ی فیلدهای رمز عبور را پر کنید");
       return;
     }
     if (passwordForm.newPassword.length < 8) {
-      setPasswordFormError("رمز عبور جدید باید حداقل ۸ کاراکتر باشد");
+      setPasswordFormError("New password must be at least 8 characters");
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordFormError("رمز عبور جدید و تکرار آن یکسان نیستند");
+      setPasswordFormError("New password and confirmation do not match");
       return;
     }
 
@@ -172,8 +172,8 @@ export default function ProfilePage() {
   return (
     <div>
       <TopBar
-        title="تنظیمات پروفایل"
-        subtitle="حساب کاربری و تنظیمات خود را مدیریت کنید"
+        title="Profile Settings"
+        subtitle="Manage your account and preferences"
       />
 
       <div className="p-6 max-w-2xl space-y-5">
@@ -195,7 +195,7 @@ export default function ProfilePage() {
                     }
                   >
                     <GraduationCap size={11} className="me-1" />
-                    {user.role === "professor" ? "استاد" : "دانشجو"}
+                    {user.role === "professor" ? "Faculty" : "Student"}
                   </Badge>
                   <span className="text-sm text-slate-500 flex items-center gap-1 min-w-0">
                     <Mail size={12} className="shrink-0" />
@@ -210,31 +210,31 @@ export default function ProfilePage() {
 
             <div className="space-y-4">
               <Input
-                label="نام و نام‌خانوادگی"
+                label="Full Name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
 
               <Textarea
-                label="بیوگرافی"
-                placeholder="درباره خود، علایق پژوهشی و تخصص‌تان برای دیگران بنویسید..."
+                label="Bio"
+                placeholder="Tell others about yourself, your research interests, and expertise..."
                 value={form.bio}
                 onChange={(e) => setForm({ ...form, bio: e.target.value })}
                 rows={4}
               />
 
               <Input
-                label="نام کاربری"
+                label="Username"
                 placeholder="مثلاً hamed_404"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
-                helperText="۳ تا ۳۰ کاراکتر؛ فقط حروف انگلیسی، عدد و _"
+                helperText="3–30 characters; English letters, numbers, and _ only"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    گروه آموزشی
+                    Department
                   </label>
                   <select
                     value={form.department}
@@ -243,7 +243,7 @@ export default function ProfilePage() {
                     }
                     className="w-full rounded-lg border px-3 py-2.5 text-base sm:text-sm text-slate-900 border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
-                    <option value="">انتخاب گروه آموزشی</option>
+                    <option value="">Select a department</option>
                     {DEPARTMENTS.map((dept) => (
                       <option key={dept} value={dept}>
                         {dept}
@@ -252,8 +252,8 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <Input
-                  label="دانشگاه"
-                  placeholder="مثلاً: دانشگاه علم و صنعت ایران"
+                  label="University"
+                  placeholder="مثلاً: University علم و صنعت ایران"
                   value={form.university}
                   onChange={(e) =>
                     setForm({ ...form, university: e.target.value })
@@ -269,10 +269,10 @@ export default function ProfilePage() {
           <CardBody>
             <div className="mb-4">
               <h3 className="font-semibold text-slate-900">
-                زبان‌های برنامه‌نویسی
+                Programming Languages
               </h3>
               <p className="text-sm text-slate-500 mt-0.5">
-                زبان‌هایی که با آن‌ها راحت کار می‌کنید
+                Languages you are comfortable working with
               </p>
             </div>
 
@@ -303,9 +303,9 @@ export default function ProfilePage() {
         <Card>
           <CardBody>
             <div className="mb-4">
-              <h3 className="font-semibold text-slate-900">علایق پژوهشی</h3>
+              <h3 className="font-semibold text-slate-900">Research Interests</h3>
               <p className="text-sm text-slate-500 mt-0.5">
-                برچسب‌های کوتاه مثل «یادگیری ماشین» یا «امنیت وب» (حداکثر{" "}
+                Short tags such as “Machine Learning” or “Web Security” (up to{" "}
                 {MAX_INTERESTS} مورد)
               </p>
             </div>
@@ -339,11 +339,11 @@ export default function ProfilePage() {
                     }
                   }}
                   maxLength={INTEREST_MAX_LEN}
-                  placeholder="یک علاقه‌مندی اضافه کنید..."
+                  placeholder="Add an interest..."
                   className="flex-1 rounded-lg border px-3 py-2 text-base sm:text-sm border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <Button type="button" variant="outline" onClick={addInterest}>
-                  <Plus size={14} /> افزودن
+                  <Plus size={14} /> Add
                 </Button>
               </div>
             )}
@@ -405,7 +405,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3 justify-end mt-4">
               {passwordSaved && (
                 <span className="text-sm text-emerald-600 font-medium">
-                  ✓ رمز عبور به‌روزرسانی شد!
+                  ✓ رمز عبور Updated شد!
                 </span>
               )}
               <Button
@@ -413,7 +413,7 @@ export default function ProfilePage() {
                 onClick={submitPasswordChange}
                 loading={passwordMutation.isPending}
               >
-                <KeyRound size={16} /> به‌روزرسانی رمز عبور
+                <KeyRound size={16} /> Updated رمز عبور
               </Button>
             </div>
           </CardBody>
@@ -429,7 +429,7 @@ export default function ProfilePage() {
         <div className="flex items-center gap-3 justify-end">
           {saved && (
             <span className="text-sm text-emerald-600 font-medium">
-              ✓ پروفایل ذخیره شد!
+              ✓ Profile ذخیره شد!
             </span>
           )}
           <Button

@@ -111,7 +111,7 @@ export default function ProjectDetailPage({
       });
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error || "ارسال درخواست ناموفق بود");
+        throw new Error(err.error || "Submitted درخواست ناموفق بود");
       }
       return res.json();
     },
@@ -133,7 +133,7 @@ export default function ProjectDetailPage({
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.error || "تکمیل پروژه ناموفق بود");
+        throw new Error(err?.error || "Failed to complete project");
       }
 
       return res.json();
@@ -155,7 +155,7 @@ export default function ProjectDetailPage({
 
       if (!res.ok) {
         const err = await res.json().catch(() => null);
-        throw new Error(err?.error || "بستن درخواست‌ها ناموفق بود");
+        throw new Error(err?.error || "Close Applications ناموفق بود");
       }
 
       return res.json();
@@ -192,7 +192,7 @@ export default function ProjectDetailPage({
         body: JSON.stringify({ username }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "دعوت ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "Invitation failed");
       return data;
     },
     onSuccess: () => {
@@ -213,7 +213,7 @@ export default function ProjectDetailPage({
         ),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "عملیات ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "The operation failed");
       return data;
     },
     onSuccess: () =>
@@ -226,7 +226,7 @@ export default function ProjectDetailPage({
         method: "DELETE",
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "حذف عضو ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "Delete Member ناموفق بود");
       return data;
     },
     onSuccess: () =>
@@ -238,7 +238,7 @@ export default function ProjectDetailPage({
   if (isLoading) {
     return (
       <div>
-        <TopBar title="در حال بارگذاری..." />
+        <TopBar title="Loading..." />
         <div className="p-6">
           <div className="animate-pulse space-y-4">
             <div className="h-8 bg-slate-200 rounded w-1/2" />
@@ -253,13 +253,13 @@ export default function ProjectDetailPage({
   if (!project) {
     return (
       <div>
-        <TopBar title="پروژه پیدا نشد" />
+        <TopBar title="Project Not Found" />
         <div className="p-6">
-          <p className="text-slate-500">این پروژه پیدا نشد.</p>
+          <p className="text-slate-500">This project could not be found.</p>
           <Link href="/dashboard/projects">
             <Button variant="outline" className="mt-4">
-              <ArrowLeft size={16} className="rtl:rotate-180" /> بازگشت به
-              پروژه‌ها
+              <ArrowLeft size={16} className="rtl:rotate-180" /> Back به
+              Projects
             </Button>
           </Link>
         </div>
@@ -277,18 +277,18 @@ export default function ProjectDetailPage({
     !project.isMember;
 
   const tabs = [
-    { key: "details" as const, label: "جزئیات" },
-    ...(project.isMember ? [{ key: "tasks" as const, label: "کارها" }] : []),
+    { key: "details" as const, label: "Details" },
+    ...(project.isMember ? [{ key: "tasks" as const, label: "Tasks" }] : []),
     ...(project.isMember
-      ? [{ key: "milestones" as const, label: "نقاط پیشرفت" }]
+      ? [{ key: "milestones" as const, label: "Milestones" }]
       : []),
     ...(project.isMember
-      ? [{ key: "chat" as const, label: "گفتگوی تیم" }]
+      ? [{ key: "chat" as const, label: "Team Chat" }]
       : []),
     ...(project.isMember
-      ? [{ key: "files" as const, label: "فایل‌های پروژه" }]
+      ? [{ key: "files" as const, label: "Project Files" }]
       : []),
-    ...(isOwner ? [{ key: "applications" as const, label: "درخواست‌ها" }] : []),
+    ...(isOwner ? [{ key: "applications" as const, label: "Applications" }] : []),
   ];
 
   return (
@@ -296,12 +296,12 @@ export default function ProjectDetailPage({
       <TopBar
         title={project.title}
         subtitle={`${
-          project.creatorRole === "student" ? "سازنده دانشجو" : "استاد راهنما"
+          project.creatorRole === "student" ? "Student Creator" : "Faculty Supervisor"
         }: ${project.professorName}`}
         actions={
           <Link href="/dashboard/projects">
             <Button variant="ghost" size="sm">
-              <ArrowLeft size={16} className="rtl:rotate-180" /> بازگشت
+              <ArrowLeft size={16} className="rtl:rotate-180" /> Back
             </Button>
           </Link>
         }
@@ -351,8 +351,8 @@ export default function ProjectDetailPage({
                   }
                 >
                   {project.visibility === "private"
-                    ? "🔒 پروژه خصوصی"
-                    : "🌐 پروژه عمومی"}
+                    ? "🔒 پروژه Private"
+                    : "🌐 پروژه Public"}
                 </Badge>
                 {project.type && (
                   <Badge className="text-sm px-3 py-1 bg-indigo-50 text-indigo-700 border-indigo-200">
@@ -361,7 +361,7 @@ export default function ProjectDetailPage({
                 )}
                 {canApply && (
                   <Button onClick={() => setApplyModal(true)}>
-                    <Send size={16} /> ارسال درخواست
+                    <Send size={16} /> Submitted درخواست
                   </Button>
                 )}
                 {isOwner && project.status === "open" && (
@@ -370,7 +370,7 @@ export default function ProjectDetailPage({
                     onClick={() => {
                       if (
                         window.confirm(
-                          "درخواست‌های این پروژه بسته شود؟ پروژه در حالت «در حال انجام» باقی می‌ماند و دیگر درخواست جدیدی پذیرفته نمی‌شود."
+                          "درخواست‌های این پروژه بسته شود؟ پروژه در حالت «In Progress» باقی می‌ماند و دیگر درخواست جدیدی پذیرفته نمی‌شود."
                         )
                       ) {
                         closeApplicationsMutation.mutate();
@@ -379,7 +379,7 @@ export default function ProjectDetailPage({
                     loading={closeApplicationsMutation.isPending}
                     disabled={closeApplicationsMutation.isPending}
                   >
-                    <Clock size={16} /> بستن درخواست‌ها
+                    <Clock size={16} /> Close Applications
                   </Button>
                 )}
                 {closeApplicationsMutation.isError && (
@@ -393,7 +393,7 @@ export default function ProjectDetailPage({
                     onClick={() => {
                       if (
                         window.confirm(
-                          "این پروژه به عنوان تکمیل‌شده علامت‌گذاری شود؟ دیگر درخواست جدیدی پذیرفته نمی‌شود."
+                          "این پروژه به Title Completed علامت‌گذاری شود؟ دیگر درخواست جدیدی پذیرفته نمی‌شود."
                         )
                       ) {
                         completeMutation.mutate();
@@ -402,7 +402,7 @@ export default function ProjectDetailPage({
                     loading={completeMutation.isPending}
                     disabled={completeMutation.isPending}
                   >
-                    <CheckCircle size={16} /> علامت‌گذاری به‌عنوان تکمیل‌شده
+                    <CheckCircle size={16} /> علامت‌گذاری به‌Title Completed
                   </Button>
                 )}
                 {completeMutation.isError && (
@@ -413,7 +413,7 @@ export default function ProjectDetailPage({
                 {myApp && myApp.status === "pending" && (
                   <div className="flex items-center gap-2">
                     <Badge className="bg-amber-100 text-amber-700 border-amber-200 px-3 py-1">
-                      <Clock size={12} className="me-1" /> درخواست در انتظار
+                      <Clock size={12} className="me-1" /> درخواست Pending
                       بررسی
                     </Badge>
                     <Button
@@ -422,7 +422,7 @@ export default function ProjectDetailPage({
                       onClick={() => cancelMutation.mutate(myApp.id)}
                       loading={cancelMutation.isPending}
                     >
-                      لغو
+                      Cancel
                     </Button>
                   </div>
                 )}
@@ -438,7 +438,7 @@ export default function ProjectDetailPage({
                 )}
                 {project.isMember && !myApp && (
                   <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 px-3 py-1">
-                    <UserCheck size={12} className="me-1" /> شما عضو این پروژه
+                    <UserCheck size={12} className="me-1" /> شما Member این پروژه
                     هستید
                   </Badge>
                 )}
@@ -489,7 +489,7 @@ export default function ProjectDetailPage({
                         </div>
                         {member.id === project.creatorId ? (
                           <Badge className="bg-indigo-100 text-indigo-700 border-indigo-200">
-                            سازنده
+                            Created by
                           </Badge>
                         ) : (
                           isOwner && (
@@ -499,7 +499,7 @@ export default function ProjectDetailPage({
                               }
                               className="text-xs text-red-500 hover:text-red-700"
                             >
-                              حذف
+                              Delete
                             </button>
                           )
                         )}
@@ -520,7 +520,7 @@ export default function ProjectDetailPage({
                     <input
                       value={inviteUsername}
                       onChange={(e) => setInviteUsername(e.target.value)}
-                      placeholder="نام کاربری"
+                      placeholder="Username"
                       className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
                     />
                     <Button
@@ -541,7 +541,7 @@ export default function ProjectDetailPage({
                   {project.visibility === "private" && (
                     <div className="mt-4 pt-4 border-t border-slate-100">
                       <p className="text-xs text-slate-500 mb-2">
-                        لینک دعوت خصوصی
+                        لینک دعوت Private
                       </p>
                       {project.inviteLink ? (
                         <div className="space-y-2">
@@ -596,8 +596,8 @@ export default function ProjectDetailPage({
                 <CardBody>
                   <h3 className="font-semibold text-slate-900 mb-3 text-sm">
                     {project.creatorRole === "student"
-                      ? "سازنده پروژه"
-                      : "استاد راهنما"}
+                      ? "Created by پروژه"
+                      : "Faculty Supervisor"}
                   </h3>
                   <div className="flex items-center gap-3 mb-3">
                     <Avatar
@@ -610,7 +610,7 @@ export default function ProjectDetailPage({
                         {project.professorName}
                       </p>
                       <Badge className="bg-indigo-100 text-indigo-700 border-indigo-200 mt-0.5">
-                        {project.creatorRole === "student" ? "دانشجو" : "استاد"}
+                        {project.creatorRole === "student" ? "Student" : "Faculty"}
                       </Badge>
                     </div>
                   </div>
@@ -633,7 +633,7 @@ export default function ProjectDetailPage({
               <Card>
                 <CardBody>
                   <h3 className="font-semibold text-slate-900 mb-3 text-sm">
-                    جزئیات پروژه
+                    Details پروژه
                   </h3>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-sm">
@@ -647,7 +647,7 @@ export default function ProjectDetailPage({
                     {project.deadline && (
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-500 flex items-center gap-2">
-                          <Calendar size={14} /> مهلت
+                          <Calendar size={14} /> Deadline
                         </span>
                         <span className="font-medium text-slate-900">
                           {formatDate(project.deadline)}
@@ -655,7 +655,7 @@ export default function ProjectDetailPage({
                       </div>
                     )}
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-500">تاریخ ثبت</span>
+                      <span className="text-slate-500">تاریخ Save</span>
                       <span className="font-medium text-slate-900">
                         {formatTimeAgo(project.createdAt)}
                       </span>
@@ -678,7 +678,7 @@ export default function ProjectDetailPage({
                             )
                           }
                         >
-                          🌐 عمومی
+                          🌐 Public
                         </Button>
                         <Button
                           size="sm"
@@ -696,7 +696,7 @@ export default function ProjectDetailPage({
                             )
                           }
                         >
-                          🔒 خصوصی
+                          🔒 Private
                         </Button>
                       </div>
                     )}
@@ -720,7 +720,7 @@ export default function ProjectDetailPage({
                       </p>
                     )}
                     <p className="text-xs text-slate-400 mt-2">
-                      ارسال‌شده {formatTimeAgo(myApp.createdAt)}
+                      Submitted {formatTimeAgo(myApp.createdAt)}
                     </p>
                   </CardBody>
                 </Card>
@@ -780,7 +780,7 @@ export default function ProjectDetailPage({
       <Modal
         isOpen={applyModal}
         onClose={() => setApplyModal(false)}
-        title="ارسال درخواست همکاری"
+        title="Submitted درخواست همکاری"
       >
         <div className="space-y-4">
           <div>
@@ -788,25 +788,25 @@ export default function ProjectDetailPage({
               {project.title}
             </p>
             <p className="text-xs text-slate-500">
-              استاد: {project.professorName}
+              Faculty: {project.professorName}
             </p>
           </div>
           <Textarea
             label="پیام همراه (اختیاری)"
-            placeholder="به استاد بگویید چرا به این پروژه علاقه‌مندید و چه مهارتی به آن اضافه می‌کنید..."
+            placeholder="به Faculty بگویید چرا به این پروژه علاقه‌مندید و چه مهارتی به آن اضافه می‌کنید..."
             value={applyMessage}
             onChange={(e) => setApplyMessage(e.target.value)}
             rows={5}
           />
           <div className="flex gap-3 justify-end">
             <Button variant="outline" onClick={() => setApplyModal(false)}>
-              لغو
+              Cancel
             </Button>
             <Button
               onClick={() => applyMutation.mutate(applyMessage)}
               loading={applyMutation.isPending}
             >
-              <Send size={16} /> ارسال درخواست
+              <Send size={16} /> Submitted درخواست
             </Button>
           </div>
           {applyMutation.isError && (

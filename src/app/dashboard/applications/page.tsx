@@ -43,8 +43,8 @@ interface Application {
 }
 
 const STATUS_FILTERS = [
-  { label: "همه", value: "all" },
-  { label: "در انتظار", value: "pending" },
+  { label: "All", value: "all" },
+  { label: "Pending", value: "pending" },
   { label: "تأییدشده", value: "approved" },
   { label: "ردشده", value: "rejected" },
   { label: "لغوشده", value: "cancelled" },
@@ -65,7 +65,7 @@ export default function ApplicationsPage() {
     queryKey: ["invitations"],
     queryFn: async () => {
       const res = await fetch("/api/invitations");
-      if (!res.ok) throw new Error("خطا در دریافت دعوت‌ها");
+      if (!res.ok) throw new Error("Failed to load invitations");
       return res.json() as Promise<{ invitations: { id: number; projectId: number; projectTitle: string; creatorName: string; status: string; createdAt: string }[] }>;
     },
     enabled: user?.role === "student",
@@ -75,7 +75,7 @@ export default function ApplicationsPage() {
     mutationFn: async ({ id, status }: { id: number; status: "approved" | "rejected" }) => {
       const res = await fetch(`/api/invitations/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "عملیات ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "The operation failed");
       return data;
     },
     onSuccess: () => {
@@ -90,7 +90,7 @@ export default function ApplicationsPage() {
     queryKey: ["my-applications"],
     queryFn: async () => {
       const res = await fetch("/api/applications");
-      if (!res.ok) throw new Error("خطا در دریافت اطلاعات");
+      if (!res.ok) throw new Error("Failed to load information");
       return res.json() as Promise<{ applications: Application[] }>;
     },
     enabled: user?.role === "student",
@@ -112,7 +112,7 @@ export default function ApplicationsPage() {
           body: JSON.stringify({ status: "cancelled" }),
         }
       );
-      if (!res.ok) throw new Error("خطا در انجام درخواست");
+      if (!res.ok) throw new Error("Request failed");
       return res.json();
     },
     onSuccess: () => {
@@ -132,8 +132,8 @@ export default function ApplicationsPage() {
   return (
     <div>
       <TopBar
-        title="درخواست‌های من"
-        subtitle="وضعیت درخواست‌های همکاری خود را پیگیری کنید"
+        title="My Applications"
+        subtitle="Track the status of your collaboration applications"
       />
 
       <div className="p-6 space-y-5">
@@ -174,19 +174,19 @@ export default function ApplicationsPage() {
             icon={FileText}
             title={
               statusFilter === "all"
-                ? "هنوز درخواستی ارسال نشده"
-                : `درخواستی با وضعیت «${statusLabel(statusFilter)}» یافت نشد`
+                ? "You haven't submitted any applications yet"
+                : `درخواستی با وضعیت «${statusLabel(statusFilter)}» were not found`
             }
             description={
               statusFilter === "all"
-                ? "پروژه‌های پژوهشی را مرور کنید و برای موارد متناسب با علاقه خود درخواست دهید"
-                : "درخواستی مطابق این وضعیت یافت نشد"
+                ? "Browse research projects and apply to those that match your interests"
+                : "No applications found for this status"
             }
             action={
               statusFilter === "all" ? (
                 <Link href="/dashboard/projects">
                   <Button>
-                    <ArrowLeft size={16} /> مرور پروژه‌ها
+                    <ArrowLeft size={16} /> Browse Projects
                   </Button>
                 </Link>
               ) : undefined
@@ -229,7 +229,7 @@ export default function ApplicationsPage() {
                             {app.projectTitle}
                           </h3>
                           <p className="text-xs text-slate-500 mt-0.5">
-                            استاد: {app.professorName}
+                            Faculty: {app.professorName}
                             {app.professorDepartment &&
                               ` · ${app.professorDepartment}`}
                           </p>
@@ -253,10 +253,10 @@ export default function ApplicationsPage() {
 
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 text-xs text-slate-400">
-                          <span>ارسال {formatTimeAgo(app.createdAt)}</span>
+                          <span>Submitted {formatTimeAgo(app.createdAt)}</span>
                           {app.status !== "pending" && (
                             <span>
-                              به‌روزرسانی {formatTimeAgo(app.updatedAt)}
+                              Updated {formatTimeAgo(app.updatedAt)}
                             </span>
                           )}
                         </div>
@@ -274,12 +274,12 @@ export default function ApplicationsPage() {
                               }
                               loading={cancelMutation.isPending}
                             >
-                              لغو درخواست
+                              Withdraw Application
                             </Button>
                           )}
                           <Link href={`/dashboard/projects/${app.projectId}`}>
                             <Button variant="ghost" size="sm">
-                              مشاهده پروژه <ArrowLeft size={12} />
+                              View Project <ArrowLeft size={12} />
                             </Button>
                           </Link>
                         </div>

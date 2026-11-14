@@ -20,10 +20,10 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     try {
       const res = await fetch(`/api/invites/${encodeURIComponent(token)}`, { method: "POST" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "پذیرش دعوت ناموفق بود");
+      if (!res.ok) throw new Error(data.error || "Failed to accept invitation");
       router.push(`/dashboard/projects/${data.projectId}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "پذیرش دعوت ناموفق بود");
+      setError(e instanceof Error ? e.message : "Failed to accept invitation");
     } finally {
       setLoading(false);
     }
@@ -31,21 +31,21 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
 
   return (
     <div>
-      <TopBar title="دعوت به پروژه" subtitle="پیوستن به یک پروژه خصوصی" />
+      <TopBar title="Project Invitation" subtitle="Join a private project" />
       <div className="p-6 max-w-lg">
         <Card>
           <CardBody className="p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-slate-900">دعوت خصوصی پروژه</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Private Project Invitation</h2>
             <p className="text-sm text-slate-600">
-              {user ? "اگر دعوت برای شماست، با قبول آن به پروژه اضافه می‌شوید." : "برای استفاده از لینک دعوت ابتدا وارد حساب کاربری دانشجویی خود شوید."}
+              {user ? "If this invitation is for you, accept it to join the project." : "Sign in with your student account to use this invitation link."}
             </p>
             {error && <div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg border border-red-200">{error}</div>}
             {user?.role === "student" ? (
-              <Button onClick={accept} loading={loading}>پیوستن به پروژه</Button>
+              <Button onClick={accept} loading={loading}>Join Project</Button>
             ) : user ? (
-              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">فقط حساب دانشجویی می‌تواند از این لینک استفاده کند.</p>
+              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Only student accounts can use this invitation link.</p>
             ) : (
-              <Button onClick={() => router.push(`/auth/login?next=/invite/${encodeURIComponent(token)}`)}>ورود به حساب</Button>
+              <Button onClick={() => router.push(`/auth/login?next=/invite/${encodeURIComponent(token)}`)}>Sign in</Button>
             )}
           </CardBody>
         </Card>

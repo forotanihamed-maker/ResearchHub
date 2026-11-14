@@ -15,15 +15,15 @@ export default function AdminDepartmentsPage() {
     fetch("/api/admin/departments")
       .then((r) => r.json())
       .then((data) => setSelected(data.selected ?? []))
-      .catch(() => setMessage("دریافت گروه‌های آموزشی ناموفق بود"))
+      .catch(() => setMessage("دریافت Departments ناموفق بود"))
       .finally(() => setLoaded(true));
   }, []);
 
   return (
     <div>
       <TopBar
-        title="گروه‌های آموزشی"
-        subtitle="گروه‌های آموزشی تحت مدیریت این مدیر"
+        title="Departments"
+        subtitle="Departments managed by this administrator"
       />
       <main className="p-6 lg:p-8">
         <div className="mx-auto max-w-3xl space-y-6">
@@ -31,7 +31,7 @@ export default function AdminDepartmentsPage() {
             href="/dashboard/admin"
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900"
           >
-            <ArrowLeft size={16} /> بازگشت به پنل مدیریت
+            <ArrowLeft size={16} /> Back to Admin Panel
           </Link>
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start gap-4">
@@ -40,18 +40,18 @@ export default function AdminDepartmentsPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-slate-900">
-                  گروه‌های آموزشی تحت مدیریت
+                  Managed Departments
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  دانشجویان، استادان و پروژه‌های خارج از این محدوده در داشبورد
+                  دانشجویان، استادان و پروژه‌های خارج از این محدوده در Dashboard
                   این مدیر نمایش داده نمی‌شوند.
                 </p>
               </div>
             </div>
             {loaded && selected.length === 0 && !message ? (
               <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                هنوز گروه آموزشی به شما اختصاص داده نشده؛ با مالک سامانه تماس
-                بگیرید.
+                No department has been assigned to you. Please contact the system owner.
+                 
               </p>
             ) : (
               <div className="mt-6 flex flex-wrap gap-3">
@@ -66,7 +66,7 @@ export default function AdminDepartmentsPage() {
               </div>
             )}
             <p className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-500">
-              برای تغییر گروه‌های آموزشی با مالک سامانه تماس بگیرید.
+              Contact the system owner to change your departments.
             </p>
             {message && (
               <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">

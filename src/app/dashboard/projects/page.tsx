@@ -29,10 +29,10 @@ interface Project {
 }
 
 const STATUS_FILTERS = [
-  { label: "همه", value: "all" },
-  { label: "باز", value: "open" },
-  { label: "در حال انجام", value: "in_progress" },
-  { label: "تکمیل‌شده", value: "completed" },
+  { label: "All", value: "all" },
+  { label: "Open", value: "open" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Completed", value: "completed" },
 ];
 
 export default function ProjectsPage() {
@@ -42,7 +42,7 @@ export default function ProjectsPage() {
     queryKey: ["projects", "browse-open"],
     queryFn: async () => {
       const res = await fetch(`/api/projects?status=open`);
-      if (!res.ok) throw new Error("خطا در دریافت پروژه‌ها");
+      if (!res.ok) throw new Error("Failed to load projects");
       return res.json() as Promise<{ projects: Project[] }>;
     },
   });
@@ -61,7 +61,7 @@ export default function ProjectsPage() {
 
   return (
     <div>
-      <TopBar title="مرور پروژه‌ها" subtitle="فرصت‌های پژوهشی را کشف کنید" />
+      <TopBar title="Browse Projects" subtitle="Discover research opportunities" />
 
       <div className="p-6 space-y-5">
         {/* Search Bar */}
@@ -72,7 +72,7 @@ export default function ProjectsPage() {
           />
           <input
             type="text"
-            placeholder="جستجوی پروژه، استاد..."
+            placeholder="Search projects or faculty..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full ps-9 pe-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
@@ -82,15 +82,15 @@ export default function ProjectsPage() {
         {/* Results count */}
         {!isLoading && !isError && (
           <p className="text-sm text-slate-500">
-            {filtered.length} پروژه یافت شد
+            {filtered.length} projects found
           </p>
         )}
 
         {/* Projects Grid */}
         {isError ? (
           <ErrorState
-            title="بارگذاری پروژه‌ها با مشکل مواجه شد"
-            description="در دریافت اطلاعات پروژه‌ها خطایی رخ داد."
+            title="Unable to load projects"
+            description="در دریافت اطلاعات Projects Something went wrong."
             onRetry={() => refetch()}
           />
         ) : isLoading ? (
@@ -102,11 +102,11 @@ export default function ProjectsPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={FolderKanban}
-            title="پروژه‌ای یافت نشد"
+            title="پروژه‌ای were not found"
             description={
               search
-                ? "جستجوی خود را تغییر دهید"
-                : "هنوز پروژه پژوهشی‌ای در دسترس نیست"
+                ? "Try changing your search"
+                : "No research projects are available yet"
             }
           />
         ) : (

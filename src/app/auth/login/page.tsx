@@ -17,37 +17,37 @@ import { FlaskConical, Eye, EyeOff } from "lucide-react";
 // ============================================================
 const DEMO_ACCOUNTS = [
   {
-    label: "👨‍🏫 استاد - دکتر علی محمدی",
+    label: "👨‍🏫 Faculty - دکتر علی محمدی",
     email: "ali.mohammadi@university.edu",
     password: "professor123",
     role: "Professor",
   },
   {
-    label: "👩‍🏫 استاد - دکتر سارا احمدی",
+    label: "👩‍🏫 Faculty - دکتر سارا احمدی",
     email: "sara.ahmadi@university.edu",
     password: "professor123",
     role: "Professor",
   },
   {
-    label: "🛡️ مدیر سامانه - ResearchHub",
+    label: "🛡️ System Admin - ResearchHub",
     email: "admin@researchhub.ir",
     password: "admin123",
     role: "Admin",
   },
   {
-    label: "🧑‍🎓 دانشجو - رضا کریمی",
+    label: "🧑‍🎓 Student - رضا کریمی",
     email: "reza.karimi@student.edu",
     password: "student123",
     role: "Student",
   },
   {
-    label: "👩‍🎓 دانشجو - مریم حسینی",
+    label: "👩‍🎓 Student - مریم حسینی",
     email: "maryam.hosseini@student.edu",
     password: "student123",
     role: "Student",
   },
   {
-    label: "🧑‍🎓 دانشجو - امیر رضایی",
+    label: "🧑‍🎓 Student - امیر رضایی",
     email: "amir.rezaei@student.edu",
     password: "student123",
     role: "Student",
@@ -70,7 +70,7 @@ export default function LoginPage() {
       await login(form.email, form.password);
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "ورود ناموفق بود");
+      setError(err instanceof Error ? err.message : "Sign in ناموفق بود");
     } finally {
       setLoading(false);
     }
@@ -100,7 +100,7 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <h2 className="text-xl font-bold text-slate-900 mb-6">خوش آمدید</h2>
+          <h2 className="text-xl font-bold text-slate-900 mb-6">Welcome</h2>
 
           {/* Demo Accounts */}
           <div className="mb-5 bg-slate-50 rounded-xl p-3 border border-slate-200">
@@ -166,7 +166,7 @@ export default function LoginPage() {
               size="lg"
               loading={loading}
             >
-              ورود
+              Sign in
             </Button>
           </form>
 

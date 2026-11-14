@@ -45,8 +45,8 @@ export default function MessagesPage() {
   return (
     <div>
       <TopBar
-        title="پیام‌های تیمی"
-        subtitle="با اعضای تیم پروژه‌های پژوهشی خود گفتگو کنید"
+        title="Team Messages"
+        subtitle="Communicate with members of your research project teams"
       />
 
       <div className="p-6">
@@ -62,15 +62,15 @@ export default function MessagesPage() {
         ) : projects.length === 0 ? (
           <EmptyState
             icon={MessageSquare}
-            title="هنوز گفتگوی تیمی وجود ندارد"
-            description="برای دسترسی به گفتگوی تیمی، عضو یک پروژه پژوهشی شوید. برای پروژه‌های باز درخواست دهید یا منتظر تأیید درخواست‌های خود بمانید."
+            title="No team conversations yet"
+            description="Join a research project to access team conversations. Apply to open projects or wait for your applications to be approved."
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 h-[calc(100vh-180px)]">
             {/* Project list */}
             <div className="lg:col-span-1 bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-slate-100">
-                <p className="font-semibold text-slate-900 text-sm">پروژه‌ها</p>
+                <p className="font-semibold text-slate-900 text-sm">Projects</p>
               </div>
               <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
                 {projects.map((project) => (
@@ -111,10 +111,10 @@ export default function MessagesPage() {
                       className="mx-auto mb-3 text-slate-200"
                     />
                     <p className="text-sm font-medium">
-                      یک پروژه را برای گفتگو انتخاب کنید
+                      Select a project to start a conversation
                     </p>
                     <p className="text-xs">
-                      از میان پروژه‌های فعال خود انتخاب کنید
+                      Choose from your active projects
                     </p>
                   </div>
                 </div>

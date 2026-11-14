@@ -35,49 +35,49 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    label: "داشبورد",
+    label: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
     roles: ["professor", "student"],
   },
   {
-    label: "مرور پروژه‌ها",
+    label: "Browse Projects",
     href: "/dashboard/projects",
     icon: FolderKanban,
     roles: ["student"],
   },
   {
-    label: "پروژه‌های من",
+    label: "My Projects",
     href: "/dashboard/my-projects",
     icon: BookOpen,
     roles: ["professor", "student"],
   },
   {
-    label: "درخواست‌های من",
+    label: "My Applications",
     href: "/dashboard/applications",
     icon: FileText,
     roles: ["student"],
   },
   {
-    label: "پیام‌ها",
+    label: "Messages",
     href: "/dashboard/messages",
     icon: MessageSquare,
     roles: ["professor", "student"],
   },
   {
-    label: "پروفایل",
+    label: "Profile",
     href: "/dashboard/profile",
     icon: Settings,
     roles: ["professor", "student"],
   },
   {
-    label: "پنل مدیریت",
+    label: "Admin Panel",
     href: "/dashboard/admin",
     icon: ShieldCheck,
     roles: ["admin"],
   },
   {
-    label: "دستیار توسعه‌دهنده",
+    label: "Developer Assistant",
     href: "/dashboard/dev/tasks",
     icon: Bot,
     devOnly: true,
@@ -85,9 +85,9 @@ const navItems: NavItem[] = [
 ];
 
 const ROLE_LABELS: Record<string, string> = {
-  professor: "استاد",
-  student: "دانشجو",
-  admin: "مدیر سامانه",
+  professor: "Faculty",
+  student: "Student",
+  admin: "System Admin",
 };
 
 export function Sidebar() {
@@ -129,13 +129,13 @@ export function Sidebar() {
               <p className="font-bold text-slate-900 text-sm leading-tight">
                 ResearchHub
               </p>
-              <p className="text-xs text-slate-500">سامانه دانشگاهی</p>
+              <p className="text-xs text-slate-500">University Platform</p>
             </div>
           </Link>
           <button
             onClick={close}
             className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-            aria-label="بستن منو"
+            aria-label="Close منو"
           >
             <X size={18} />
           </button>
@@ -174,14 +174,14 @@ export function Sidebar() {
           {user?.role === "professor" && (
             <div className="mt-6 pt-4 border-t border-slate-100">
               <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                دسترسی سریع
+                Quick Access
               </p>
               <Link
                 href="/dashboard/my-projects/new"
                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-colors"
               >
                 <Plus size={18} />
-                پروژه جدید
+                New Project
               </Link>
             </div>
           )}
@@ -207,7 +207,7 @@ export function Sidebar() {
               className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-red-50 hover:text-red-600 transition-colors"
             >
               <LogOut size={16} />
-              خروج از حساب
+              Sign out
             </button>
           </div>
         )}

@@ -69,7 +69,7 @@ export function ProjectCard({
         </div>
 
         {project.visibility === "private" && (
-          <div className="mb-3"><Badge className="bg-amber-50 text-amber-700 border-amber-200">🔒 خصوصی</Badge></div>
+          <div className="mb-3"><Badge className="bg-amber-50 text-amber-700 border-amber-200">🔒 Private</Badge></div>
         )}
 
         {project.type && (
@@ -92,7 +92,7 @@ export function ProjectCard({
             <p className="text-xs font-medium text-slate-700 truncate">
               {project.professorName}
             </p>
-            <p className="text-[11px] text-indigo-600 mt-0.5">{project.creatorRole === "student" ? "ساخته‌شده توسط دانشجو" : "ساخته‌شده توسط استاد"}</p>
+            <p className="text-[11px] text-indigo-600 mt-0.5">{project.creatorRole === "student" ? "ساخته‌شده توسط Student" : "ساخته‌شده توسط Faculty"}</p>
             {(project.professorDepartment || project.professorUniversity) && (
               <p className="text-xs text-slate-500 truncate">
                 {project.professorDepartment}
@@ -109,12 +109,12 @@ export function ProjectCard({
         <div className="flex items-center gap-4 text-xs text-slate-500">
           <span className="flex items-center gap-1.5">
             <Users size={12} />
-            {project.memberCount}/{project.maxMembers} عضو
+            {project.memberCount}/{project.maxMembers} Member
           </span>
           {project.deadline && (
             <span className="flex items-center gap-1.5">
               <Calendar size={12} />
-              مهلت: {formatDate(project.deadline)}
+              Deadline: {formatDate(project.deadline)}
             </span>
           )}
         </div>
@@ -131,12 +131,12 @@ export function ProjectCard({
             project.pendingApplications &&
             project.pendingApplications > 0 ? (
               <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                {project.pendingApplications} در انتظار
+                {project.pendingApplications} Pending
               </span>
             ) : null}
             <Link href={`/dashboard/projects/${project.id}`}>
               <Button size="sm" variant="outline">
-                مشاهده <ArrowRight size={12} className="rtl:rotate-180" />
+                View <ArrowRight size={12} className="rtl:rotate-180" />
               </Button>
             </Link>
           </div>

@@ -56,7 +56,7 @@ export function MilestonesPanel({
         }),
       });
       const resData = await res.json();
-      if (!res.ok) throw new Error(resData.error || "ساخت نقطه پیشرفت ناموفق بود");
+      if (!res.ok) throw new Error(resData.error || "Failed to create milestone");
       return resData;
     },
     onSuccess: () => {
@@ -115,22 +115,22 @@ export function MilestonesPanel({
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <Flag size={18} className="text-indigo-600" />
-          <h3 className="font-semibold text-slate-900">نقاط پیشرفت پروژه</h3>
+          <h3 className="font-semibold text-slate-900">Project Milestones</h3>
         </div>
         {isOwner && (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
-            <Plus size={16} /> نقطه جدید
+            <Plus size={16} /> New Milestone
           </Button>
         )}
       </div>
 
       <div className="divide-y divide-slate-100">
         {isLoading ? (
-          <div className="p-6 text-sm text-slate-500">در حال بارگذاری...</div>
+          <div className="p-6 text-sm text-slate-500">Loading...</div>
         ) : milestones.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-slate-400">
             <Flag size={40} className="mb-3 text-slate-200" />
-            <p className="text-sm font-medium">هنوز نقطه پیشرفتی ثبت نشده</p>
+            <p className="text-sm font-medium">هنوز نقطه پیشرفتی Save نشده</p>
           </div>
         ) : (
           milestones.map((m) => (
@@ -147,8 +147,8 @@ export function MilestonesPanel({
                 title={
                   isOwner
                     ? m.status === "reached"
-                      ? "بازگرداندن به در انتظار"
-                      : "علامت‌گذاری به‌عنوان رسیده"
+                      ? "بازگرداندن به Pending"
+                      : "علامت‌گذاری به‌Title رسیده"
                     : undefined
                 }
                 className="mt-0.5 shrink-0 disabled:cursor-default"
@@ -177,16 +177,16 @@ export function MilestonesPanel({
                 )}
                 <p className="mt-1.5 text-xs text-slate-400">
                   {m.status === "reached" && m.reachedAt
-                    ? `رسیده در ${formatDate(m.reachedAt)}`
-                    : "در انتظار"}
-                  {` · ثبت‌شده توسط ${m.createdByName}`}
+                    ? `Reached on ${formatDate(m.reachedAt)}`
+                    : "Pending"}
+                  {` · Save‌شده توسط ${m.createdByName}`}
                 </p>
               </div>
 
               {isOwner && (
                 <button
                   type="button"
-                  title="حذف"
+                  title="Delete"
                   onClick={() => deleteMutation.mutate(m.id)}
                   className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                 >
@@ -201,18 +201,18 @@ export function MilestonesPanel({
       <Modal
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="نقطه پیشرفت جدید"
+        title="New Milestone"
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <Input
-            label="عنوان"
+            label="Title"
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             placeholder="مثلاً: طراحی"
             required
           />
           <Textarea
-            label="توضیح (اختیاری)"
+            label="Description (optional)"
             rows={3}
             value={form.description}
             onChange={(e) =>
@@ -230,10 +230,10 @@ export function MilestonesPanel({
               variant="outline"
               onClick={() => setCreateOpen(false)}
             >
-              لغو
+              Cancel
             </Button>
             <Button type="submit" loading={createMutation.isPending}>
-              ثبت
+              Save
             </Button>
           </div>
         </form>

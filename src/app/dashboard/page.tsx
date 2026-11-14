@@ -77,7 +77,7 @@ export default function DashboardPage() {
     queryKey: ["dashboard-stats"],
     queryFn: async () => {
       const res = await fetch("/api/dashboard/stats");
-      if (!res.ok) throw new Error("خطا در دریافت آمار");
+      if (!res.ok) throw new Error("Failed to load statistics");
       return res.json() as Promise<{ stats: Stats }>;
     },
     enabled: !!user && user.role !== "admin",
@@ -91,7 +91,7 @@ export default function DashboardPage() {
           ? "/api/projects?my=true"
           : "/api/projects?status=open";
       const res = await fetch(url);
-      if (!res.ok) throw new Error("خطا در دریافت پروژه‌ها");
+      if (!res.ok) throw new Error("Failed to load projects");
       return res.json() as Promise<{ projects: Project[] }>;
     },
     enabled: !!user && user.role !== "admin",
@@ -101,7 +101,7 @@ export default function DashboardPage() {
     queryKey: ["my-applications"],
     queryFn: async () => {
       const res = await fetch("/api/applications");
-      if (!res.ok) throw new Error("خطا در دریافت درخواست‌ها");
+      if (!res.ok) throw new Error("Failed to load applications");
       return res.json() as Promise<{ applications: Application[] }>;
     },
     enabled: user?.role === "student",
@@ -113,32 +113,32 @@ export default function DashboardPage() {
 
   const professorStats = [
     {
-      label: "کل پروژه‌ها",
+      label: "Total Projects",
       value: stats?.totalProjects ?? 0,
       icon: FolderKanban,
       color: "bg-indigo-50 text-indigo-600",
       desc: "مجموع تاکنون",
     },
     {
-      label: "پروژه‌های باز",
+      label: "پروژه‌های Open",
       value: stats?.openProjects ?? 0,
       icon: BookOpen,
       color: "bg-emerald-50 text-emerald-600",
-      desc: "در حال پذیرش درخواست",
+      desc: "Accepting applications",
     },
     {
-      label: "درخواست‌های در انتظار",
+      label: "Pending Applications",
       value: stats?.pendingApplications ?? 0,
       icon: AlertCircle,
       color: "bg-amber-50 text-amber-600",
-      desc: "منتظر بررسی شما",
+      desc: "Awaiting your review",
     },
     {
       label: "اعضای تیم",
       value: stats?.totalMembers ?? 0,
       icon: Users,
       color: "bg-purple-50 text-purple-600",
-      desc: "در همه پروژه‌ها",
+      desc: "Across all projects",
     },
   ];
 
@@ -148,10 +148,10 @@ export default function DashboardPage() {
       value: stats?.totalApplications ?? 0,
       icon: FileText,
       color: "bg-indigo-50 text-indigo-600",
-      desc: "مجموع ارسال‌شده",
+      desc: "مجموع Submitted",
     },
     {
-      label: "در انتظار",
+      label: "Pending",
       value: stats?.pendingApplications ?? 0,
       icon: Clock,
       color: "bg-amber-50 text-amber-600",
@@ -165,7 +165,7 @@ export default function DashboardPage() {
       desc: "درخواست‌های موفق",
     },
     {
-      label: "پروژه‌های عضو",
+      label: "پروژه‌های Member",
       value: stats?.projectsJoined ?? 0,
       icon: Users,
       color: "bg-purple-50 text-purple-600",
@@ -182,8 +182,8 @@ export default function DashboardPage() {
     <div>
       <TopBar
         title={`خوش آمدید، ${user?.name?.split(" ")[0]} 👋`}
-        subtitle={`${user?.role === "professor" ? "استاد" : "دانشجو"} · ${
-          user?.department || "سامانه پژوهشی دانشگاه"
+        subtitle={`${user?.role === "professor" ? "Faculty" : "Student"} · ${
+          user?.department || "University Research Platform"
         }`}
       />
 
@@ -221,7 +221,7 @@ export default function DashboardPage() {
               <h2 className="font-semibold text-slate-900">
                 {user?.role === "professor"
                   ? "پروژه‌های اخیر شما"
-                  : "پروژه‌های باز"}
+                  : "پروژه‌های Open"}
               </h2>
               <Link
                 href={
@@ -231,7 +231,7 @@ export default function DashboardPage() {
                 }
                 className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
               >
-                مشاهده همه <ArrowLeft size={12} />
+                View All <ArrowLeft size={12} />
               </Link>
             </div>
             <CardBody className="p-0">
@@ -296,12 +296,12 @@ export default function DashboardPage() {
           {user?.role === "student" ? (
             <Card>
               <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h2 className="font-semibold text-slate-900">درخواست‌های من</h2>
+                <h2 className="font-semibold text-slate-900">My Applications</h2>
                 <Link
                   href="/dashboard/applications"
                   className="text-xs text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
                 >
-                  مشاهده همه <ArrowLeft size={12} />
+                  View All <ArrowLeft size={12} />
                 </Link>
               </div>
               <CardBody className="p-0">
@@ -320,12 +320,12 @@ export default function DashboardPage() {
                       size={32}
                       className="mx-auto mb-3 text-slate-300"
                     />
-                    <p>هنوز درخواستی ارسال نشده</p>
+                    <p>You haven't submitted any applications yet</p>
                     <Link
                       href="/dashboard/projects"
                       className="mt-2 inline-block text-indigo-600 hover:underline text-xs"
                     >
-                      مرور پروژه‌های باز ←
+                      مرور پروژه‌های Open ←
                     </Link>
                   </div>
                 ) : (
@@ -366,7 +366,7 @@ export default function DashboardPage() {
                       <BookOpen size={16} className="text-emerald-600" />
                     </div>
                     <span className="text-sm text-slate-700">
-                      پروژه‌های باز
+                      پروژه‌های Open
                     </span>
                   </div>
                   <span className="font-bold text-slate-900">
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                     <div className="h-8 w-8 rounded-lg bg-blue-100 flex items-center justify-center">
                       <TrendingUp size={16} className="text-blue-600" />
                     </div>
-                    <span className="text-sm text-slate-700">در حال انجام</span>
+                    <span className="text-sm text-slate-700">In Progress</span>
                   </div>
                   <span className="font-bold text-slate-900">
                     {stats?.inProgressProjects ?? 0}
@@ -389,7 +389,7 @@ export default function DashboardPage() {
                     <div className="h-8 w-8 rounded-lg bg-slate-100 flex items-center justify-center">
                       <CheckCircle2 size={16} className="text-slate-600" />
                     </div>
-                    <span className="text-sm text-slate-700">تکمیل‌شده</span>
+                    <span className="text-sm text-slate-700">Completed</span>
                   </div>
                   <span className="font-bold text-slate-900">
                     {stats?.completedProjects ?? 0}
@@ -401,7 +401,7 @@ export default function DashboardPage() {
                       <AlertCircle size={16} className="text-amber-600" />
                     </div>
                     <span className="text-sm text-slate-700">
-                      در انتظار بررسی
+                      Pending Review
                     </span>
                   </div>
                   <span className="font-bold text-slate-900">

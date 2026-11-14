@@ -13,9 +13,9 @@ interface TopBarProps {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  professor: "استاد",
-  student: "دانشجو",
-  admin: "مدیر سامانه",
+  professor: "Faculty",
+  student: "Student",
+  admin: "System Admin",
 };
 
 export function TopBar({ title, subtitle, actions }: TopBarProps) {
@@ -29,7 +29,7 @@ export function TopBar({ title, subtitle, actions }: TopBarProps) {
           <button
             onClick={open}
             className="lg:hidden shrink-0 rounded-lg p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-            aria-label="باز کردن منو"
+            aria-label="Open کردن منو"
           >
             <Menu size={20} />
           </button>

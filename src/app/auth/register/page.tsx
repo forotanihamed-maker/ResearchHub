@@ -36,7 +36,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.role) {
-      setError("لطفاً نقش خود را انتخاب کنید");
+      setError("Please select your role");
       return;
     }
     setError("");
@@ -48,18 +48,18 @@ export default function RegisterPage() {
         password: form.password,
         role: form.role as "professor" | "student",
         department: form.department,
-        university: "دانشگاه علم و صنعت ایران",
+        university: "University علم و صنعت ایران",
         bio: form.bio,
       });
       if (form.role === "professor") {
         setError(
-          "ثبت‌نام استاد انجام شد. حساب شما پس از تأیید ادمین فعال می‌شود."
+          "Sign up Faculty انجام شد. حساب شما پس از Approve ادمین فعال می‌شود."
         );
         return;
       }
       router.push("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "ثبت‌نام ناموفق بود");
+      setError(err instanceof Error ? err.message : "Sign up ناموفق بود");
     } finally {
       setLoading(false);
     }
@@ -78,18 +78,18 @@ export default function RegisterPage() {
             <FlaskConical size={28} className="text-white" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-1">ResearchHub</h1>
-          <p className="text-slate-400 text-sm">به جامعه پژوهشی بپیوندید</p>
+          <p className="text-slate-400 text-sm">Join the research community</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           <h2 className="text-xl font-bold text-slate-900 mb-6">
-            ساخت حساب کاربری
+            Create an Account
           </h2>
 
           {/* Role selection */}
           <div className="mb-5">
             <p className="text-sm font-medium text-slate-700 mb-3">
-              من هستم یک...
+              I am a...
             </p>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -118,10 +118,10 @@ export default function RegisterPage() {
                       : "text-slate-700"
                   )}
                 >
-                  استاد
+                  Faculty
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  ثبت پروژه‌های پژوهشی
+                  Save پروژه‌های پژوهشی
                 </p>
               </button>
 
@@ -151,10 +151,10 @@ export default function RegisterPage() {
                       : "text-slate-700"
                   )}
                 >
-                  دانشجو
+                  Student
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  درخواست همکاری در پروژه‌ها
+                  Project collaboration applications
                 </p>
               </button>
             </div>
@@ -162,7 +162,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <Input
-              label="نام و نام‌خانوادگی"
+              label="Full Name"
               placeholder="مثلاً: دکتر علی محمدی"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -198,10 +198,10 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">دانشگاه</label>
+              <label className="block text-sm font-medium mb-1">University</label>
               <input
                 type="text"
-                value="دانشگاه علم و صنعت ایران"
+                value="University علم و صنعت ایران"
                 disabled
                 className="w-full border rounded px-3 py-2 bg-gray-100 text-gray-700"
               />
@@ -241,17 +241,17 @@ export default function RegisterPage() {
               size="lg"
               loading={loading}
             >
-              ساخت حساب کاربری
+              Create an Account
             </Button>
           </form>
 
           <p className="text-center text-sm text-slate-600 mt-5">
-            قبلاً ثبت‌نام کرده‌اید؟{" "}
+            قبلاً Sign up کرده‌اید؟{" "}
             <Link
               href="/auth/login"
               className="text-indigo-600 hover:underline font-medium"
             >
-              ورود
+              Sign in
             </Link>
           </p>
         </div>

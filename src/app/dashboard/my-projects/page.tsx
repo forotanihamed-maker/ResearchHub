@@ -31,10 +31,10 @@ interface Project {
 }
 
 const STATUS_FILTERS = [
-  { label: "همه", value: "all" },
-  { label: "باز", value: "open" },
-  { label: "در حال انجام", value: "in_progress" },
-  { label: "تکمیل‌شده", value: "completed" },
+  { label: "All", value: "all" },
+  { label: "Open", value: "open" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Completed", value: "completed" },
 ];
 
 export default function MyProjectsPage() {
@@ -45,7 +45,7 @@ export default function MyProjectsPage() {
     queryKey: ["my-projects"],
     queryFn: async () => {
       const res = await fetch("/api/projects?my=true");
-      if (!res.ok) throw new Error("خطا در دریافت پروژه‌ها");
+      if (!res.ok) throw new Error("Failed to load projects");
       return res.json() as Promise<{ projects: Project[] }>;
     },
     enabled: user?.role === "professor" || user?.role === "student",
@@ -60,12 +60,12 @@ export default function MyProjectsPage() {
   return (
     <div>
       <TopBar
-        title="پروژه‌های من"
-        subtitle="پروژه‌هایی که ایجاد کرده‌اید را مدیریت کنید"
+        title="My Projects"
+        subtitle="Manage the projects you have created"
         actions={
           <Link href="/dashboard/my-projects/new">
             <Button>
-              <Plus size={16} /> پروژه جدید
+              <Plus size={16} /> New Project
             </Button>
           </Link>
         }
@@ -106,19 +106,19 @@ export default function MyProjectsPage() {
             icon={FolderKanban}
             title={
               statusFilter === "all"
-                ? "هنوز پروژه‌ای ثبت نکرده‌اید"
-                : `پروژه‌ای با وضعیت «${statusLabel(statusFilter)}» یافت نشد`
+                ? "You haven't created any projects yet"
+                : `Projects with status «${statusLabel(statusFilter)}» were not found`
             }
             description={
               statusFilter === "all"
-                ? "اولین پروژه پژوهشی خود را ایجاد کنید و جذب دانشجو را شروع کنید"
-                : "پروژه‌ای مطابق این وضعیت یافت نشد"
+                ? "Create your first research project and start recruiting students"
+                : "پروژه‌ای مطابق این وضعیت were not found"
             }
             action={
               statusFilter === "all" ? (
                 <Link href="/dashboard/my-projects/new">
                   <Button>
-                    <Plus size={16} /> ساخت پروژه
+                    <Plus size={16} /> Create Project
                   </Button>
                 </Link>
               ) : undefined

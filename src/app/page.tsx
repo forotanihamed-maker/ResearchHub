@@ -21,14 +21,14 @@ export default function HomePage() {
   if (loading) {
     return (
       <div
-        dir="rtl"
+        dir="ltr"
         className="min-h-screen bg-slate-900 flex items-center justify-center"
       >
         <div className="text-center">
           <div className="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center mx-auto mb-4 animate-pulse">
             <FlaskConical size={24} className="text-white" />
           </div>
-          <p className="text-slate-400 text-sm">در حال بارگذاری...</p>
+          <p className="text-slate-400 text-sm">Loading...</p>
         </div>
       </div>
     );
@@ -36,7 +36,7 @@ export default function HomePage() {
 
   return (
     <div
-      dir="rtl"
+      dir="ltr"
       className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"
     >
       {/* Background */}
@@ -62,12 +62,12 @@ export default function HomePage() {
                 variant="ghost"
                 className="text-slate-300 hover:text-white hover:bg-white/10"
               >
-                ورود
+                Sign in
               </Button>
             </Link>
 
             <Link href="/auth/register">
-              <Button>ثبت‌نام</Button>
+              <Button>Sign up</Button>
             </Link>
           </div>
         </nav>
@@ -77,26 +77,26 @@ export default function HomePage() {
           <section className="max-w-5xl mx-auto px-6 sm:px-8 py-20 sm:py-24 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-sm font-medium mb-8">
               <FlaskConical size={14} />
-              سامانه مدیریت فعالیت‌های پژوهشی دانشگاه
+              University Research Project Management Platform
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              پژوهش دانشگاهی را
-              <span className="text-indigo-400"> منظم‌تر </span>و
-              <span className="text-purple-400"> قابل دسترس‌تر </span>
-              کنیم
+              Make academic research
+              <span className="text-indigo-400"> more organized </span>و
+              <span className="text-purple-400"> more accessible </span>
+              
             </h1>
 
             <p className="text-lg sm:text-xl text-slate-400 max-w-3xl mx-auto mb-10 leading-8">
-              ResearchHub با هدف ایجاد یک فضای یکپارچه برای ارتباط استادان و
-              دانشجویان، معرفی پروژه‌های پژوهشی، مدیریت درخواست‌ها و همکاری
+              ResearchHub provides a unified space for faculty and student collaboration,
+              research project discovery, application management, and team collaboration.
               اعضای تیم طراحی شده است.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/auth/register">
                 <Button size="lg" className="px-8">
-                  شروع کار با ResearchHub
+                  Get started with ResearchHub
                   <ArrowLeft size={17} className="me-2" />
                 </Button>
               </Link>
@@ -107,7 +107,7 @@ export default function HomePage() {
                   variant="outline"
                   className="px-8 border-white/20 text-white hover:bg-white/10"
                 >
-                  ورود به نسخه Demo
+                  Open demo
                 </Button>
               </Link>
             </div>
@@ -118,49 +118,49 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-7 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-300 mb-3">
-                  مسئله
+                  The Challenge
                 </p>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mb-5">
-                  فرآیند پژوهش می‌تواند پراکنده و غیرشفاف باشد
+                  Research workflows can be fragmented and difficult to track
                 </h2>
 
                 <div className="space-y-4 text-sm sm:text-base text-slate-400 leading-7">
                   <p>
-                    در بسیاری از محیط‌های دانشگاهی، معرفی پروژه‌های پژوهشی، پیدا
-                    کردن دانشجوی مناسب و پیگیری درخواست‌ها در ابزارهای مختلف
-                    انجام می‌شود.
+                    In many universities, introducing research projects, finding suitable students,
+                    and tracking applications happen across multiple tools.
+                     
                   </p>
 
                   <p>
-                    دانشجو ممکن است از فرصت‌های پژوهشی موجود اطلاع نداشته باشد و
-                    استاد نیز برای پیدا کردن دانشجوی علاقه‌مند و مدیریت
-                    درخواست‌ها با فرآیندی پراکنده مواجه شود.
+                    Students may not know about available research opportunities, while
+                    faculty may struggle to find interested students and manage
+                    applications through fragmented workflows.
                   </p>
 
                   <p>
-                    پس از تشکیل تیم نیز اطلاعات و ارتباطات پروژه ممکن است در
-                    پیام‌رسان‌ها، ایمیل و ابزارهای مختلف پراکنده شود.
+                    After a team is formed, project information and communication can become scattered across
+                    messaging apps, email, and other tools.
                   </p>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-7 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300 mb-3">
-                  راه‌حل ResearchHub
+                  The ResearchHub Solution
                 </p>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mb-5">
-                  یک فضای متمرکز برای مدیریت این فرآیند
+                  One centralized workspace to manage the entire process
                 </h2>
 
                 <div className="space-y-4">
                   {[
-                    "استاد پروژه پژوهشی خود را تعریف می‌کند.",
-                    "دانشجویان پروژه‌های متناسب با علاقه و حوزه خود را پیدا می‌کنند.",
-                    "دانشجو درخواست مشارکت ارسال می‌کند.",
-                    "استاد درخواست‌ها را بررسی و اعضای مناسب را انتخاب می‌کند.",
-                    "اعضای تأییدشده در محیط پروژه با یکدیگر همکاری می‌کنند.",
+                    "A faculty member creates a research project.",
+                    "Students discover projects that match their interests and fields.",
+                    "A student submits an application to participate.",
+                    "The faculty member reviews applications and selects suitable participants.",
+                    "Approved members collaborate in the project workspace.",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-3">
                       <CheckCircle2
@@ -181,11 +181,11 @@ export default function HomePage() {
           <section className="max-w-6xl mx-auto px-6 sm:px-8 pb-20">
             <div className="text-center mb-10">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300 mb-3">
-                نحوه کار
+                How It Works
               </p>
 
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                مسیر فعالیت پژوهشی در ResearchHub
+                The research workflow in ResearchHub
               </h2>
             </div>
 
@@ -193,21 +193,21 @@ export default function HomePage() {
               {[
                 {
                   number: "۱",
-                  title: "معرفی پروژه",
+                  title: "Project Listing",
                   description:
-                    "استاد پروژه، موضوع، توضیحات، ظرفیت تیم و اطلاعات موردنیاز را در سامانه ثبت می‌کند.",
+                    "The faculty member adds the project topic, description, team capacity, and required information.",
                 },
                 {
                   number: "۲",
-                  title: "پیدا کردن فرصت",
+                  title: "Discover Opportunities",
                   description:
-                    "دانشجویان می‌توانند پروژه‌های موجود را مشاهده کنند و فرصت مناسب خود را پیدا کنند.",
+                    "Students browse available projects and find opportunities that fit their interests.",
                 },
                 {
                   number: "۳",
-                  title: "تشکیل و همکاری تیم",
+                  title: "Team Formation & Collaboration",
                   description:
-                    "پس از تأیید درخواست، اعضای پروژه در یک محیط مشخص برای ادامه فعالیت و ارتباط تیمی قرار می‌گیرند.",
+                    "Once applications are approved, project members work and communicate in a shared workspace.",
                 },
               ].map((item) => (
                 <div
@@ -235,16 +235,16 @@ export default function HomePage() {
             <div className="rounded-3xl border border-white/10 bg-slate-950/30 p-7 sm:p-10">
               <div className="max-w-2xl mb-10">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-300 mb-3">
-                  امکانات اصلی
+                  Core Features
                 </p>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                  ابزارهایی برای ساده‌تر شدن مدیریت پژوهش
+                  Tools that make research project management easier
                 </h2>
 
                 <p className="text-slate-400 leading-7">
-                  سامانه برای نقش‌های مختلف دانشگاه طراحی شده و هر کاربر متناسب
-                  با نقش خود به امکانات مربوط دسترسی دارد.
+                  The platform supports different university roles, and each user
+                  has access to features relevant to their role.
                 </p>
               </div>
 
@@ -252,39 +252,39 @@ export default function HomePage() {
                 {[
                   {
                     icon: "🔬",
-                    title: "مدیریت پروژه",
+                    title: "Project Management",
                     description:
-                      "ایجاد، مشاهده و مدیریت پروژه‌های پژوهشی در یک محیط متمرکز.",
+                      "Create, browse, and manage research projects in one centralized workspace.",
                   },
                   {
                     icon: "🎯",
-                    title: "پیدا کردن فرصت پژوهشی",
+                    title: "Find Research Opportunities",
                     description:
-                      "دانشجویان می‌توانند پروژه‌های مناسب خود را پیدا و برای آنها درخواست ارسال کنند.",
+                      "Students can discover suitable projects and apply to participate.",
                   },
                   {
                     icon: "👥",
-                    title: "مدیریت تیم",
+                    title: "Team Management",
                     description:
-                      "مدیریت اعضای پروژه و ایجاد یک فضای مشخص برای فعالیت تیم پژوهشی.",
+                      "Manage project members and provide a dedicated space for research teamwork.",
                   },
                   {
                     icon: "💬",
-                    title: "ارتباط تیمی",
+                    title: "Team Communication",
                     description:
-                      "اعضای تأییدشده پروژه می‌توانند در محیط گروهی با یکدیگر ارتباط داشته باشند.",
+                      "Approved project members can communicate in a shared team space.",
                   },
                   {
                     icon: "👤",
-                    title: "پروفایل پژوهشی",
+                    title: "Research Profiles",
                     description:
-                      "ثبت اطلاعات، علایق و مهارت‌های مرتبط با فعالیت پژوهشی کاربران.",
+                      "Showcase users’ information, interests, and research-related skills.",
                   },
                   {
                     icon: "🛡️",
-                    title: "مدیریت و نظارت",
+                    title: "Administration & Oversight",
                     description:
-                      "مدیر سامانه می‌تواند اطلاعات کلی کاربران، استادان و پروژه‌ها را در محدوده تحت مدیریت مشاهده کند.",
+                      "Administrators can view information about users, faculty, and projects within their management scope.",
                   },
                 ].map((feature) => (
                   <div
@@ -315,18 +315,18 @@ export default function HomePage() {
               />
 
               <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                یک تجربه ساختاریافته‌تر برای فعالیت پژوهشی
+                A More Structured Research Experience
               </h2>
 
               <p className="text-slate-400 leading-7 max-w-2xl mx-auto mb-7">
-                ResearchHub در حال توسعه است تا نیازهای واقعی استادان و
-                دانشجویان را بهتر پوشش دهد. نسخه Demo برای بررسی و دریافت
-                بازخورد آماده است.
+                ResearchHub is evolving to better support the real needs of faculty and
+                students. The demo is available for evaluation and feedback.
+                 
               </p>
 
               <Link href="/auth/login">
                 <Button size="lg" className="px-8">
-                  مشاهده نسخه Demo
+                  View the Demo
                   <ArrowLeft size={17} className="me-2" />
                 </Button>
               </Link>
@@ -342,9 +342,14 @@ export default function HomePage() {
               ResearchHub
             </div>
 
-            <p className="text-xs text-slate-500">
-              سامانه مدیریت فعالیت‌های پژوهشی دانشگاه
-            </p>
+            <div className="text-center sm:text-right">
+              <p className="text-xs text-slate-500">
+                University Research Project Management Platform
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Created by <a href="mailto:forotanihamed@gmail.com" className="text-indigo-300 hover:text-white underline underline-offset-2">forotanihamed@gmail.com</a>
+              </p>
+            </div>
           </div>
         </footer>
       </div>
