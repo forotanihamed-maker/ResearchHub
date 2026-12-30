@@ -1,18 +1,26 @@
-# Next.js
+# Build outputs and tools
 .next/
 out/
-
-# Dependencies
+build/
+coverage/
 node_modules/
-
-# Environment variables
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Logs
+next-env.d.ts
+*.tsbuildinfo
 *.log
-npm-debug.log*
 *.zip
+*.diff
+*.patch
+.vercel/
+.DS_Store
+Thumbs.db
 
+# Local configuration and private data
+.env*
+!.env.example
+drizzle.config.json
+*.key
+*.pem
+operator-key.txt
+MadarWorkspace/
+*.dump
+*.backup

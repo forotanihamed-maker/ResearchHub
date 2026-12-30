@@ -1,8 +1,8 @@
-name: CI
+name: Verify Madar
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   pull_request:
 
 permissions:
@@ -11,24 +11,34 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
-      # Placeholders only, so modules that read these at import time can load
-      # during `next build`. They are not real credentials and nothing in this
-      # workflow connects to a database.
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-      JWT_SECRET: ci-placeholder-not-a-real-secret
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Lint
-        run: npm run lint
-      - name: Test
-        run: npm test
-      - name: Build
-        run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Test with a disposable PostgreSQL database
+        shell: bash
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --detach --rm --name madar-test -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD -e POSTGRES_DB=madar_test postgres:16
+          trap 'docker stop madar-test' EXIT
+          for i in {1..60}; do
+            if docker exec madar-test pg_isready -h 127.0.0.1 -U postgres -d madar_test; then break; fi
+            sleep 1
+          done
+          docker exec madar-test pg_isready -h 127.0.0.1 -U postgres -d madar_test
+          export WORKSPACE_TEST_DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@127.0.0.1:5432/madar_test"
+          npm test
+      - run: npm run build
