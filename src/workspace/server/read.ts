@@ -15,17 +15,25 @@ import {
   type Template,
   type Invitation,
 } from "../model";
-import { progress } from "../rules";
-import { scope, work, type Work, type Scope } from "./access";
+import { feedbackRequestEvent, latestFeedbackRequest } from "./collaboration";
+import { projectFields, scope, work, type Work, type Scope } from "./access";
 import { rows, type DB } from "./db";
-import { tasks } from "./projects";
+import { taskFields, tasks } from "./projects";
+
+// Older audit entries embedded weights or a percentage in server-generated text.
+function historyLabel(event: string) {
+  if (event === feedbackRequestEvent) return "درخواست بازخورد از مشتری";
+  if (event.startsWith("گزارش مدیر از ")) return "ثبت گزارش قبلی مدیر";
+  return event
+    .replace(/^(افزودن «[\s\S]*») با وزن \d+$/, "$1")
+    .replace(/^(ویرایش «[\s\S]*»)، وزن از \d+ به \d+$/, "$1");
+}
 
 function summary(p: Project, client: boolean): Summary {
   const common = { id: p.id, name: p.name, closed: p.closed };
   if (client)
     return {
       ...common,
-      ...(p.share_progress ? { reported: p.reported, reported_at: p.reported_at } : {}),
       ...(p.share_stages ? { stages: p.stages, stage: p.stage } : {}),
       ...(p.share_deadline ? { deadline: p.deadline } : {}),
     };
@@ -34,9 +42,6 @@ function summary(p: Project, client: boolean): Summary {
     stage: p.stage,
     stages: p.stages,
     deadline: p.deadline,
-    reported: p.reported,
-    reported_at: p.reported_at,
-    mode: p.mode,
   };
 }
 async function details(ctx: Work): Promise<Project | Portal> {
@@ -57,18 +62,22 @@ async function details(ctx: Work): Promise<Project | Portal> {
  WHERE org_id=$1 AND project_id=$2 AND ($3 OR shared) ORDER BY m.id DESC LIMIT 100`,
     [...base, !client]
   );
-  const reviews =
-    client && !p.share_progress
-      ? []
-      : await rows<Review>(
-          db,
-          `SELECT a.name,r.accepted,r.comment,r.account_id,r.created_at,r.report_time FROM ws_reviews r JOIN ws_accounts a ON a.id=r.account_id
+  const canReadFeedback = !client || p.share_feedback;
+  const feedback = canReadFeedback
+    ? { feedback_requested_at: await latestFeedbackRequest(db, org.id, p.id) }
+    : {};
+  const reviews = !canReadFeedback
+    ? []
+    : await rows<Review>(
+        db,
+        `SELECT a.name,r.accepted,r.comment,r.account_id,r.created_at,to_json(r.report_time) AS requested_at FROM ws_reviews r JOIN ws_accounts a ON a.id=r.account_id
  WHERE org_id=$1 AND project_id=$2 AND ($3 OR account_id=$4) ORDER BY r.created_at DESC LIMIT 100`,
-          [...base, !client, user.id]
-        );
+        [...base, !client, user.id]
+      );
   if (client)
     return {
       ...summary(p, true),
+      ...feedback,
       client: true,
       revision: p.revision,
       share_files: p.share_files,
@@ -79,7 +88,7 @@ async function details(ctx: Work): Promise<Project | Portal> {
   const list = await tasks(ctx);
   const history = await rows<Timeline>(
     db,
-    `SELECT h.id,a.name,h.event,h.before_value::float AS before_value,h.after_value::float AS after_value,h.created_at FROM ws_history h JOIN ws_accounts a ON a.id=h.actor
+    `SELECT h.id,a.name,h.event,h.created_at FROM ws_history h JOIN ws_accounts a ON a.id=h.actor
  WHERE org_id=$1 AND project_id=$2 ORDER BY h.id DESC LIMIT 100`,
     base
   );
@@ -90,6 +99,7 @@ async function details(ctx: Work): Promise<Project | Portal> {
   );
   return {
     ...p,
+    ...feedback,
     manage,
     client: false,
     tasks: list,
@@ -99,13 +109,11 @@ async function details(ctx: Work): Promise<Project | Portal> {
         .filter((m) => m.title)
         .map(({ account_id, title, responsibility }) => [account_id, { title, responsibility }])
     ),
-    calculated: progress(list, p.mode),
     messages,
     files,
     reviews,
-    history,
+    history: history.map((row) => ({ ...row, event: historyLabel(row.event) })),
     review_count: list.filter((t) => t.status === "review").length,
-    todo_count: list.filter((t) => t.status === "todo" || t.status === "doing").length,
   };
 }
 async function overview({ db, org, user }: Scope, state: Snapshot) {
@@ -114,7 +122,7 @@ async function overview({ db, org, user }: Scope, state: Snapshot) {
   const params = [org.id, user.id, manager];
   const list = await rows<Project>(
     db,
-    `SELECT p.*,p.reported::float AS reported,p.deadline::text AS deadline FROM ws_projects p
+    `SELECT ${projectFields} FROM ws_projects p
  WHERE p.org_id=$1 AND ($3 OR EXISTS(SELECT 1 FROM ws_team t WHERE t.org_id=p.org_id AND t.project_id=p.id AND t.account_id=$2))
  ORDER BY p.updated_at DESC,p.id DESC`,
     params
@@ -124,29 +132,20 @@ async function overview({ db, org, user }: Scope, state: Snapshot) {
     return;
   }
   const projectIds = list.map((p) => p.id);
-  const scores = await rows<Pick<Task, "project_id" | "weight" | "status">>(
+  const pending = await rows<{ project_id: number; count: number }>(
     db,
-    `SELECT project_id,weight,status FROM ws_tasks WHERE org_id=$1 AND project_id=ANY($2::int[])`,
+    `SELECT project_id,count(*)::int AS count FROM ws_tasks
+     WHERE org_id=$1 AND project_id=ANY($2::int[]) AND status='review' GROUP BY project_id`,
     [org.id, projectIds]
   );
-  const grouped = new Map<number, typeof scores>();
-  for (const task of scores) {
-    const group = grouped.get(task.project_id) ?? [];
-    group.push(task);
-    grouped.set(task.project_id, group);
-  }
-  state.projects = list.map((p) => {
-    const group = grouped.get(p.id) ?? [];
-    return {
-      ...summary(p, false),
-      calculated: progress(group, p.mode),
-      review_count: group.filter((t) => t.status === "review").length,
-      todo_count: group.filter((t) => t.status === "todo" || t.status === "doing").length,
-    };
-  });
+  const counts = new Map(pending.map((row) => [row.project_id, row.count]));
+  state.projects = list.map((p) => ({
+    ...summary(p, false),
+    review_count: counts.get(p.id) ?? 0,
+  }));
   state.myTasks = await rows<Task>(
     db,
-    `SELECT t.*,t.deadline::text AS deadline FROM ws_tasks t JOIN ws_projects p ON p.org_id=t.org_id AND p.id=t.project_id
+    `SELECT ${taskFields} FROM ws_tasks t JOIN ws_projects p ON p.org_id=t.org_id AND p.id=t.project_id
  WHERE t.org_id=$1 AND project_id=ANY($2::int[]) AND NOT p.closed AND (assignee=$3 OR (status='review' AND $4)) AND status NOT IN ('done','cancelled')
  ORDER BY t.deadline NULLS LAST,t.id DESC`,
     [org.id, projectIds, user.id, manager]

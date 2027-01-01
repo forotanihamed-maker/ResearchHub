@@ -18,11 +18,15 @@ export async function scope(db: DB, user: Account, id: number, write = false): P
   if (write) writable(org);
   return { db, user, org };
 }
+// Use an explicit projection so retired columns from existing installations stay private.
+export const projectFields = `p.id,p.name,p.description,p.deadline::text AS deadline,p.stages,p.stage,
+ p.approval,p.closed,p.share_progress AS share_feedback,p.share_stages,p.share_deadline,p.share_files,p.revision`;
+
 export async function work(ctx: Scope, id: number, write = false): Promise<Work> {
   const { db, user, org } = ctx;
   const p = await one<Project>(
     db,
-    `SELECT p.*,p.reported::float AS reported,p.deadline::text AS deadline FROM ws_projects p
+    `SELECT ${projectFields} FROM ws_projects p
  WHERE p.org_id=$1 AND p.id=$2 AND ($3 OR EXISTS (SELECT 1 FROM ws_team t
  WHERE t.org_id=p.org_id AND t.project_id=p.id AND t.account_id=$4)) ${write ? "FOR UPDATE" : ""}`,
     [org.id, id, admin(org.role), user.id]

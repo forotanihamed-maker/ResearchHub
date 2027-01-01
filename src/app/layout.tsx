@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { privateRobots } from "@/lib/site";
 import "./globals.css";
 import "@/workspace/ui/workspace.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 
 export const metadata: Metadata = {
   title: "مدار | مدیریت پروژه و همکاری تیمی",
-  description: "مدیریت کارهای تیم، پیگیری پیشرفت و تحویل پروژه به مشتری در یک فضای اختصاصی.",
+  robots: privateRobots,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

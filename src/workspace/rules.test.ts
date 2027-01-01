@@ -1,18 +1,11 @@
 import { expect, it } from "vitest";
-import { progress, transition, needsReview, actions } from "./rules";
+import { transition, needsReview, actions } from "./rules";
 import { preset } from "./model";
 import { date, stages } from "./input";
-it("distinguishes effort from priority and ignores cancelled work", () => {
-  const list = [
-    { weight: 1, status: "done" as const },
-    { status: "review" as const, weight: 3 },
-    { status: "cancelled" as const, weight: 13 },
-  ];
-  expect(progress(list, "weighted")).toBe(25);
-  expect(progress(list, "simple")).toBe(50);
-  expect(progress(list, "manual")).toBe(25);
-  expect(progress([], "weighted")).toBeNull();
-  expect(progress([list[2]], "weighted")).toBeNull();
+it("keeps approval and completion independent of project metrics", () => {
+  const review = { status: "review" as const, approval: true };
+  expect(transition(review, false, "approve", true, false)).toBe("done");
+  expect(() => transition(review, false, "approve", false, true)).toThrow();
 });
 it.each([
   [true, null, true],

@@ -7,12 +7,11 @@ import {
   Trash2,
   Download,
   Send,
-  Lock,
   CalendarDays,
   ClipboardCheck,
 } from "lucide-react";
-import { modes, phaseLabels, type Project, type Portal } from "../model";
-import { Empty, Progress, Submit, day, n, pct, time, useWork, values } from "./common";
+import { phaseLabels, type Project, type Portal } from "../model";
+import { Empty, Submit, day, n, time, useWork, values } from "./common";
 import { ProjectForm } from "./Workflows";
 import { Tasks } from "./Tasks";
 
@@ -164,68 +163,50 @@ function Files({ p }: { p: TeamView }) {
     </section>
   );
 }
-function Reports({ p }: { p: TeamView }) {
-  const { data, send } = useWork();
+function Feedback({ p }: { p: TeamView }) {
+  const { data, send, busy } = useWork();
+  const requested = p.feedback_requested_at;
   const reviewed = p.reviews.some(
-    (r) => r.account_id === data.user.id && r.report_time === p.reported_at
+    (r) => r.account_id === data.user.id && r.requested_at === requested
   );
   const [response, answer] = useState("yes");
   return (
     <section className="panel">
-      <h2>{p.client ? "گزارش شرکت" : "انتشار گزارش پیشرفت"}</h2>
-      {p.reported_at ? (
-        <div className="notice">
-          <div className="between">
-            <b>پیشرفت تأییدشده · {pct(p.reported)}</b>
-            <small>{time(p.reported_at)}</small>
-          </div>
-          <Progress value={p.reported} />
-        </div>
+      <h2>{p.client ? "نظر شما دربارهٔ تحویل" : "بازخورد مشتری"}</h2>
+      {requested ? (
+        <p className="notice">آخرین درخواست بازخورد · {time(requested)}</p>
       ) : (
-        <p className="muted">هنوز گزارشی برای این پروژه منتشر نشده است.</p>
+        <p className="muted">هنوز درخواستی برای بازخورد ثبت نشده است.</p>
       )}
-      {!p.client && p.manage && !p.closed && (
-        <>
+      {!p.client &&
+        p.manage &&
+        !p.closed &&
+        (p.share_feedback ? (
+          <>
+            <p className="muted">
+              ابتدا فایل‌ها و توضیحات تحویل را در پرتال منتشر کنید. با ثبت درخواست، هر مشتری پروژه
+              می‌تواند یک بار تحویل را تأیید کند یا تغییر بخواهد.
+            </p>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  !requested ||
+                  confirm("درخواست جدید جایگزین درخواست قبلی شود؟ نظرهای ثبت‌شده باقی می‌مانند.")
+                )
+                  void send({ action: "requestFeedback" });
+              }}
+            >
+              {requested ? "درخواست بازخورد جدید" : "درخواست بازخورد از مشتری"}
+            </button>
+          </>
+        ) : (
           <p className="muted">
-            برآورد فعلی {pct(p.calculated)} است. برای اصلاح دستی دلیل بنویسید. هر ثبت، گزارش تازه‌ای
-            ایجاد می‌کند.{" "}
-            {p.share_progress
-              ? "مشتری آخرین گزارش را می‌بیند."
-              : "نمایش گزارش برای مشتری در تنظیمات خاموش است."}
+            برای درخواست نظر، گزینهٔ بازخورد مشتری را در «تنظیمات و اعضا» فعال کنید.
           </p>
-          <form
-            className="stack"
-            key={p.revision}
-            onSubmit={async (e) => {
-              const v = values(e);
-              await send({ action: "report", percent: Number(v.percent), reason: v.reason });
-            }}
-          >
-            <label>
-              پیشرفت تأییدشده از ۰ تا ۱۰۰
-              <input
-                type="number"
-                name="percent"
-                required
-                min={0}
-                max={100}
-                step="0.01"
-                defaultValue={p.mode === "manual" ? (p.reported ?? "") : (p.calculated ?? "")}
-              />
-            </label>
-            <label>
-              یادداشت داخلی مدیر
-              <input
-                name="reason"
-                maxLength={500}
-                placeholder="برای تغییر برآورد یا ثبت بدون برآورد الزامی است"
-              />
-            </label>
-            <Submit>ثبت گزارش</Submit>
-          </form>
-        </>
-      )}
-      {p.client && p.reported_at && !reviewed && (
+        ))}
+      {p.client && requested && !reviewed && (
         <form
           className="stack"
           onSubmit={async (e) => {
@@ -234,9 +215,9 @@ function Reports({ p }: { p: TeamView }) {
           }}
         >
           <label>
-            نظر شما دربارهٔ تحویل
+            پاسخ شما
             <select value={response} onChange={(e) => answer(e.target.value)}>
-              <option value="yes">تأیید گزارش</option>
+              <option value="yes">تأیید تحویل</option>
               <option value="no">درخواست تغییر</option>
             </select>
           </label>
@@ -244,7 +225,7 @@ function Reports({ p }: { p: TeamView }) {
             توضیحات
             <textarea required={response === "no"} name="comment" maxLength={1000} />
           </label>
-          <small>برای هر گزارش می‌توانید یک نظر نهایی ثبت کنید.</small>
+          <small>برای هر درخواست می‌توانید یک نظر نهایی ثبت کنید.</small>
           <Submit>ثبت نظر</Submit>
         </form>
       )}
@@ -252,12 +233,12 @@ function Reports({ p }: { p: TeamView }) {
         <div className="line" key={i}>
           <div className="between">
             <b>
-              {r.name} · {r.accepted ? "تأیید گزارش" : "درخواست تغییر"}
+              {r.name} · {r.accepted ? "تأیید" : "درخواست تغییر"}
             </b>
             <small>{time(r.created_at)}</small>
           </div>
           <p>{r.comment}</p>
-          <small>برای گزارش {time(r.report_time)}</small>
+          <small>مربوط به {time(r.requested_at)}</small>
         </div>
       ))}
     </section>
@@ -299,8 +280,8 @@ function Phases({ p }: { p: TeamView }) {
 function History({ p }: { p: Project }) {
   return (
     <section className="panel">
-      <h2>تاریخچهٔ پیشرفت</h2>
-      <small>۱۰۰ رویداد اخیر · اعداد تغییر برآورد محاسبه‌شده را نشان می‌دهند.</small>
+      <h2>تاریخچهٔ پروژه</h2>
+      <small>۱۰۰ رویداد اخیر</small>
       {p.history.map((h) => (
         <div key={h.id} className="line between">
           <div>
@@ -309,11 +290,6 @@ function History({ p }: { p: Project }) {
               {h.name} · {time(h.created_at)}
             </small>
           </div>
-          {h.before_value !== h.after_value && (
-            <span className="tag">
-              {pct(h.before_value)} به {pct(h.after_value)}
-            </span>
-          )}
         </div>
       ))}
     </section>
@@ -382,21 +358,6 @@ export function ProjectPage({ p }: { p: TeamView }) {
               )}
             </div>
           </div>
-          {!p.client && (
-            <div className="score">
-              <div className="between">
-                <span>{p.mode === "manual" ? "گزارش دستی" : "پیشرفت " + modes[p.mode]}</span>
-                <b>{pct(p.mode === "manual" ? p.reported : p.calculated)}</b>
-              </div>
-              <Progress value={p.mode === "manual" ? p.reported : p.calculated} />
-              <small>
-                {p.mode === "manual"
-                  ? "برآورد وزنی " + pct(p.calculated)
-                  : "گزارش تأییدشده " + pct(p.reported)}{" "}
-                · {n(p.tasks.filter((t) => t.status === "done").length)} وظیفهٔ کامل
-              </small>
-            </div>
-          )}
         </div>
         <Phases p={p} />
         {!p.client && (
@@ -425,17 +386,7 @@ export function ProjectPage({ p }: { p: TeamView }) {
       {p.client ? (
         <div className="two top">
           <div className="stack">
-            {p.reported !== undefined ? (
-              <Reports p={p} />
-            ) : (
-              <section className="panel">
-                <h2>
-                  <Lock size={17} />
-                  گزارش خصوصی است
-                </h2>
-                <p>در صورت انتشار گزارش، آن را اینجا می‌بینید.</p>
-              </section>
-            )}
+            {p.feedback_requested_at !== undefined && <Feedback p={p} />}
             <Files p={p} />
           </div>
           <Conversation p={p} />
@@ -443,7 +394,7 @@ export function ProjectPage({ p }: { p: TeamView }) {
       ) : (
         <>
           <nav className="tabs">
-            {["وظایف", "گزارش و بازخورد", "گفت‌وگو", "فایل‌ها", "تاریخچه"].map((t) => (
+            {["وظایف", "بازخورد مشتری", "گفت‌وگو", "فایل‌ها", "تاریخچه"].map((t) => (
               <button key={t} onClick={() => select(t)} aria-pressed={tab === t}>
                 {t}
                 {t === "وظایف" && p.review_count > 0 ? (
@@ -457,8 +408,8 @@ export function ProjectPage({ p }: { p: TeamView }) {
           </nav>
           {tab === "وظایف" ? (
             <Tasks p={p} />
-          ) : tab === "گزارش و بازخورد" ? (
-            <Reports p={p} />
+          ) : tab === "بازخورد مشتری" ? (
+            <Feedback p={p} />
           ) : tab === "گفت‌وگو" ? (
             <Conversation p={p} />
           ) : tab === "فایل‌ها" ? (

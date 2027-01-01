@@ -14,7 +14,7 @@ import {
   MessageSquareText,
   ShieldCheck,
 } from "lucide-react";
-import { Alert, Logo, Progress, Submit, post, values } from "./common";
+import { Alert, Logo, Submit, post, values } from "./common";
 import { sample } from "../sample";
 import { statuses } from "../model";
 export function Entry({
@@ -61,6 +61,11 @@ export function Entry({
           <Logo />
         </Link>
         <div className="row">
+          {screen === "landing" && (
+            <Link href="/project-management" className="plain product-link">
+              امکانات و طرح‌ها
+            </Link>
+          )}
           {screen === "landing" ? (
             <Link href="/workspace" className="plain">
               ورود
@@ -88,8 +93,8 @@ export function Entry({
                 تا <em>تحویل پروژه</em>
               </h1>
               <p>
-                فرایند کارتان را بسازید، مسئول هر کار را مشخص کنید و پیشرفت تأییدشده را در فضایی
-                خصوصی با مشتری به اشتراک بگذارید.
+                فرایند کارتان را بسازید، مسئول هر کار را مشخص کنید و فایل‌های منتخب را در فضایی
+                خصوصی به مشتری تحویل دهید.
               </p>
               <div className="row">
                 <button className="primary" onClick={() => change("register")}>
@@ -206,9 +211,7 @@ export function Entry({
             </div>
             <div className="between">
               <h3>{sample.project}</h3>
-              <strong dir="ltr">۶۲٫۵٪</strong>
             </div>
-            <Progress value={62.5} />
             <div className="tags">
               <span>
                 نیازسنجی <Check size={13} />
@@ -234,7 +237,7 @@ export function Entry({
             </span>
             <div>
               <b>پرتال مشتری</b>
-              <p>آخرین گزارش تأییدشده · ۶۰٪</p>
+              <p>تحویل فایل و دریافت بازخورد</p>
             </div>
           </div>
         </div>

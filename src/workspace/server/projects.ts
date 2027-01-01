@@ -5,19 +5,21 @@ import {
   type Task,
   type Stage,
   type Role,
-  modes,
   priorities,
-  weights,
 } from "../model";
-import { actionLabels, permit, progress, requireRule, transition } from "../rules";
+import { actionLabels, permit, requireRule, transition } from "../rules";
 import { bool, date, ids, key, num, record, str } from "../input";
 import { type Scope, type Work } from "./access";
 import { one, rows } from "./db";
+import { feedbackRequestEvent } from "./collaboration";
+
+export const taskFields = `t.id,t.project_id,t.title,t.description,t.stage,t.assignee,t.priority,
+ t.deadline::text AS deadline,t.approval,t.feedback,t.status`;
 
 export async function tasks({ db, p, org }: Work) {
   return rows<Task>(
     db,
-    "SELECT t.*,deadline::text AS deadline FROM ws_tasks t WHERE org_id=$1 AND project_id=$2 ORDER BY id",
+    `SELECT ${taskFields} FROM ws_tasks t WHERE org_id=$1 AND project_id=$2 ORDER BY id`,
     [org.id, p.id]
   );
 }
@@ -70,17 +72,17 @@ export async function createProject(ctx: Scope, c: Command): Promise<Result> {
     "SELECT stages FROM ws_templates WHERE org_id=$1 AND id=$2",
     [org.id, num(c.template)]
   );
+  // The existing v3 schema still requires mode. No client selects or reads it.
   const { id } = await one<{ id: number }>(
     db,
     `INSERT INTO ws_projects(org_id,name,description,deadline,stages,mode,approval)
- VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+ VALUES($1,$2,$3,$4,$5,'simple',$6) RETURNING id`,
     [
       org.id,
       str(c.name, 120),
       str(c.description, 2500, 0),
       date(c.deadline),
       JSON.stringify(template.stages),
-      key(c.mode, modes),
       bool(c.approval),
     ]
   );
@@ -112,33 +114,28 @@ export async function saveProject(ctx: Work, c: Command) {
     where
   );
   await addMembers(db, org.id, p.id, selected);
-  const mode = key(c.mode, modes);
   await db.query(
-    `UPDATE ws_projects SET name=$3,description=$4,deadline=$5,mode=$6,approval=$7,
- share_progress=$8,share_stages=$9,share_deadline=$10,share_files=$11 WHERE org_id=$1 AND id=$2`,
+    `UPDATE ws_projects SET name=$3,description=$4,deadline=$5,approval=$6,
+ share_progress=$7,share_stages=$8,share_deadline=$9,share_files=$10 WHERE org_id=$1 AND id=$2`,
     [
       org.id,
       p.id,
       str(c.name, 120),
       str(c.description, 2500, 0),
       date(c.deadline),
-      mode,
       bool(c.approval),
-      bool(c.share_progress),
+      bool(c.share_feedback),
       bool(c.share_stages),
       bool(c.share_deadline),
       bool(c.share_files),
     ]
   );
-  p.mode = mode;
   return "تغییر تنظیمات، تیم یا دسترسی مشتری";
 }
 export async function saveTask(ctx: Work, c: Command, list: Task[]) {
   const { db, p, org, manage } = ctx;
   permit(manage);
-  const weight = num(c.weight),
-    title = str(c.title, 200);
-  requireRule(weights.includes(weight), "وزن معتبر انتخاب کنید.");
+  const title = str(c.title, 200);
   const assignee = c.assignee === null ? null : num(c.assignee);
   if (assignee)
     await one(
@@ -155,7 +152,6 @@ export async function saveTask(ctx: Work, c: Command, list: Task[]) {
     str(c.description, 3000, 0),
     num(c.stage, 0, p.stages.length - 1),
     assignee,
-    weight,
     key(c.priority, priorities),
     date(c.deadline),
     approval,
@@ -169,21 +165,16 @@ export async function saveTask(ctx: Work, c: Command, list: Task[]) {
       409
     );
     await db.query(
-      `UPDATE ws_tasks SET title=$3,description=$4,stage=$5,assignee=$6,weight=$7,priority=$8,deadline=$9,approval=$10 WHERE org_id=$1 AND project_id=$2 AND id=$11`,
+      `UPDATE ws_tasks SET title=$3,description=$4,stage=$5,assignee=$6,priority=$7,deadline=$8,approval=$9 WHERE org_id=$1 AND project_id=$2 AND id=$10`,
       [...values, old.id]
     );
-    return (
-      "ویرایش «" +
-      title +
-      "»" +
-      (old.weight !== weight ? "، وزن از " + old.weight + " به " + weight : "")
-    );
+    return "ویرایش «" + title + "»";
   }
   await db.query(
-    "INSERT INTO ws_tasks(org_id,project_id,title,description,stage,assignee,weight,priority,deadline,approval) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+    "INSERT INTO ws_tasks(org_id,project_id,title,description,stage,assignee,priority,deadline,approval) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
     values
   );
-  return "افزودن «" + title + "» با وزن " + weight;
+  return "افزودن «" + title + "»";
 }
 export async function changeStatus(ctx: Work, c: Command, list: Task[]) {
   const { db, p, user, org, manage } = ctx;
@@ -207,14 +198,12 @@ export async function changeStatus(ctx: Work, c: Command, list: Task[]) {
 export async function updateProject(ctx: Work, c: Command) {
   const { db, org, p, user, manage } = ctx;
   const base = [org.id, p.id];
-  const list = await tasks(ctx);
-  const before = progress(list, p.mode);
   let event: string;
   if (c.action === "close") {
     permit(manage);
     const closed = bool(c.closed);
     requireRule(
-      !closed || list.every((t) => t.status === "done" || t.status === "cancelled"),
+      !closed || (await tasks(ctx)).every((t) => t.status === "done" || t.status === "cancelled"),
       "ابتدا وظایف باز و در انتظار تأیید را تعیین تکلیف کنید.",
       409
     );
@@ -227,10 +216,10 @@ export async function updateProject(ctx: Work, c: Command) {
         event = await saveProject(ctx, c);
         break;
       case "task":
-        event = await saveTask(ctx, c, list);
+        event = await saveTask(ctx, c, c.id ? await tasks(ctx) : []);
         break;
       case "status":
-        event = await changeStatus(ctx, c, list);
+        event = await changeStatus(ctx, c, await tasks(ctx));
         break;
       case "stage": {
         permit(manage);
@@ -242,38 +231,17 @@ export async function updateProject(ctx: Work, c: Command) {
         event = "تغییر مرحله به «" + p.stages[stage].name + "»";
         break;
       }
-      case "report": {
-        permit(manage);
-        const percent = c.percent;
-        requireRule(
-          typeof percent === "number" &&
-            Number.isFinite(percent) &&
-            percent >= 0 &&
-            percent <= 100 &&
-            Number(percent.toFixed(2)) === percent,
-          "درصد را با حداکثر دو رقم اعشار وارد کنید."
-        );
-        const reason = str(c.reason, 500, percent === before ? 0 : 1);
-        await db.query(
-          "UPDATE ws_projects SET reported=$3,reported_at=clock_timestamp() WHERE org_id=$1 AND id=$2",
-          [...base, percent]
-        );
-        event =
-          "گزارش مدیر از " +
-          (p.reported ?? "نامشخص") +
-          " به " +
-          percent +
-          "٪" +
-          (reason ? "، " + reason : "");
+      case "requestFeedback":
+        permit(manage && p.share_feedback);
+        event = feedbackRequestEvent;
         break;
-      }
       default:
         requireRule(false, "عملیات ناشناخته است.");
     }
   }
-  const after = progress(await tasks(ctx), p.mode);
-  await db.query(
-    "INSERT INTO ws_history(org_id,project_id,actor,event,before_value,after_value) VALUES($1,$2,$3,$4,$5,$6)",
-    [...base, user.id, event, before, after]
-  );
+  await db.query("INSERT INTO ws_history(org_id,project_id,actor,event) VALUES($1,$2,$3,$4)", [
+    ...base,
+    user.id,
+    event,
+  ]);
 }

@@ -189,8 +189,79 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       const preview = await localSample(db, "");
       const user = await current(db, preview);
       const data = await snapshot(db, user);
-      expect(data.projects[0]).toMatchObject({ calculated: 62.5, review_count: 1, reported: 60 });
+      expect(data.projects[0]).toMatchObject({ review_count: 1 });
+      expect(data.projects[0]).not.toHaveProperty("calculated");
+      expect(data.projects[0]).not.toHaveProperty("reported");
+      expect(data.myTasks.every((task) => !("weight" in task))).toBe(true);
     });
+  });
+  it("hides legacy scores and weights without modifying the stored project", async () => {
+    const org = (await send(owner, orgData)).org!;
+    const state = await get(owner, org);
+    const project = (
+      await send(owner, {
+        action: "createProject",
+        org,
+        revision: state.org!.revision,
+        name: "Existing project",
+        template: state.templates[0].id,
+        description: "",
+        team: [],
+        approval: true,
+        deadline: null,
+      })
+    ).project!;
+    await send(owner, {
+      action: "task",
+      org,
+      project,
+      revision: 0,
+      title: "First draft",
+      description: "",
+      assignee: owner.id,
+      priority: "high",
+      stage: 0,
+      approval: null,
+      deadline: null,
+    });
+    const ids = [org, project];
+    await fixture.pool.query(
+      "UPDATE ws_projects SET mode='manual', reported=73, reported_at=now(), share_progress=true WHERE org_id=$1 AND id=$2",
+      ids
+    );
+    await fixture.pool.query(
+      "UPDATE ws_tasks SET weight=13 WHERE org_id=$1 AND project_id=$2",
+      ids
+    );
+    await fixture.pool.query(
+      `INSERT INTO ws_history(org_id,project_id,actor,event,before_value,after_value) VALUES
+      ($1,$2,$3,'گزارش مدیر از 0 به 73٪، یک یادداشت',10,73),
+      ($1,$2,$3,'افزودن «First draft» با وزن 13',0,10),
+      ($1,$2,$3,'ویرایش «First draft»، وزن از 5 به 13',10,20)`,
+      [...ids, owner.id]
+    );
+    const result = await get(owner, org, project);
+    const detail = result.project as Project;
+    expect(detail.feedback_requested_at).toBeNull();
+    for (const field of ["calculated", "reported", "reported_at", "mode", "share_progress"]) {
+      expect(detail).not.toHaveProperty(field);
+      expect(result.projects[0]).not.toHaveProperty(field);
+    }
+    for (const task of [...detail.tasks, ...result.myTasks])
+      expect(task).not.toHaveProperty("weight");
+    for (const entry of detail.history) {
+      expect(entry.event).not.toMatch(/٪|وزن|73/);
+      expect(entry).not.toHaveProperty("before_value");
+      expect(entry).not.toHaveProperty("after_value");
+    }
+    expect(
+      (
+        await fixture.pool.query(
+          "SELECT reported::int FROM ws_projects WHERE org_id=$1 AND id=$2",
+          ids
+        )
+      ).rows[0].reported
+    ).toBe(73);
   });
   it("limits company settings to owners and separates job titles from permissions", async () => {
     const org = (await send(owner, orgData)).org!;
@@ -225,7 +296,6 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       name: "Build",
       description: "",
       template: data.templates[0].id,
-      mode: "simple",
       approval: false,
       deadline: null,
       team: [worker.id],
@@ -247,7 +317,6 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       action: "task",
       revision: 0,
       title: "Proof",
-      weight: 1,
       stage: 0,
       assignee: worker.id,
       approval: null,
@@ -333,7 +402,6 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       deadline: "2027-10-01",
       team: [worker.id, client.id],
       approval: true,
-      mode: "weighted",
     };
     const { project } = await send(owner, {
       action: "createProject",
@@ -366,7 +434,6 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
     const task = {
       action: "task",
       title: "Confidential work",
-      weight: 3,
       description: "",
       stage: 0,
       priority: "medium",
@@ -379,12 +446,15 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       status: 404,
     });
     await doIt(owner, task);
-    await doIt(owner, { ...task, approval: false, title: "Small job", weight: 1 });
+    await doIt(owner, { ...task, approval: false, title: "Small job" });
     const data = async () => (await get(owner, org, project)).project as Project;
     const [a, b] = (await data()).tasks;
     await doIt(worker, { action: "status", id: b.id, step: "submit" });
     await doIt(worker, { action: "status", id: a.id, step: "submit" });
-    expect((await data()).calculated).toBe(25);
+    expect((await data()).review_count).toBe(1);
+    await expect(action(owner, { action: "close", closed: true })).rejects.toMatchObject({
+      status: 409,
+    });
     await expect(
       action(worker, { action: "status", id: a.id, step: "approve" })
     ).rejects.toMatchObject({ status: 403 });
@@ -395,8 +465,13 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
     );
     expect(decisions.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     rev++;
-    expect(await data()).toMatchObject({ calculated: 100, closed: false });
-    await doIt(owner, { action: "report", percent: 90, reason: "Awaiting customer" });
+    expect(await data()).toMatchObject({ review_count: 0, closed: false });
+    await expect(action(owner, { action: "report", percent: 90 })).rejects.toMatchObject({
+      status: 400,
+    });
+    await expect(action(owner, { action: "requestFeedback" })).rejects.toMatchObject({
+      status: 403,
+    });
     await doIt(worker, { action: "message", body: "Internal message", shared: false });
     await doIt(owner, {
       action: "upload",
@@ -419,6 +494,7 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
       "history",
       "calculated",
       "reported",
+      "feedback_requested_at",
       "deadline",
       "stages",
     ])
@@ -427,7 +503,7 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
     await doIt(owner, {
       action: "settings",
       ...settings,
-      share_progress: true,
+      share_feedback: true,
       share_files: true,
       share_stages: false,
       share_deadline: false,
@@ -435,12 +511,24 @@ describe.skipIf(!url)("company workspaces on an isolated, empty schema", () => {
     await expect(readFile()).rejects.toMatchObject({ status: 404 });
     await doIt(owner, { action: "publish", id: file.id, shared: true });
     expect((await readFile()).content.toString()).toBe("hello");
-    expect((await get(client, org, project)).project?.reported).toBe(90);
+    await expect(action(worker, { action: "requestFeedback" })).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(
+      action(client, { action: "feedback", accepted: true, comment: "" })
+    ).rejects.toMatchObject({ status: 409 });
+    await doIt(owner, { action: "requestFeedback" });
+    const request = (await get(client, org, project)).project!;
+    expect(request.feedback_requested_at).toBeTruthy();
+    expect(request).not.toHaveProperty("reported");
     await doIt(client, { action: "feedback", accepted: false, comment: "Changes" });
     await expect(
       action(client, { action: "feedback", accepted: true, comment: "" })
     ).rejects.toMatchObject({ code: "23505" });
-    expect((await data()).reviews).toHaveLength(1);
+    expect((await data()).reviews[0].requested_at).toBe(request.feedback_requested_at);
+    await doIt(owner, { action: "requestFeedback" });
+    await doIt(client, { action: "feedback", accepted: true, comment: "" });
+    expect((await data()).reviews).toHaveLength(2);
     await doIt(owner, { action: "close", closed: true });
     await expect(action(owner, task)).rejects.toMatchObject({ status: 409 });
   });

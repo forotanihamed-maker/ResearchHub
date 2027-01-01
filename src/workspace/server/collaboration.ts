@@ -3,7 +3,21 @@ import { bool, num, str } from "../input";
 import type { Command } from "../model";
 import { permit, requireRule } from "../rules";
 import type { Work } from "./access";
-import { one } from "./db";
+import { one, rows, type DB } from "./db";
+
+// Only explicit requests invite a decision. Past numeric reports never become requests.
+// Keep PostgreSQL's timestamp precision for the one-response-per-customer constraint.
+export const feedbackRequestEvent = "requestFeedback";
+export async function latestFeedbackRequest(db: DB, org: number, project: number) {
+  const [request] = await rows<{ requested_at: string }>(
+    db,
+    `SELECT to_json(created_at) AS requested_at FROM ws_history
+     WHERE org_id=$1 AND project_id=$2 AND event=$3 ORDER BY id DESC LIMIT 1`,
+    [org, project, feedbackRequestEvent]
+  );
+  return request?.requested_at ?? null;
+}
+
 export async function download(ctx: Work, id: number) {
   const { db, p, org, client } = ctx;
   permit(!client || p.share_files);
@@ -26,13 +40,15 @@ export async function collaborate(ctx: Work, c: Command) {
     return;
   }
   if (c.action === "feedback") {
-    permit(client && p.share_progress && p.reported_at);
+    permit(client && p.share_feedback);
+    const requested = await latestFeedbackRequest(db, org.id, p.id);
+    requireRule(requested, "درخواست بازخوردی ثبت نشده است.", 409);
     const accepted = bool(c.accepted),
       comment = str(c.comment, 1000, accepted ? 0 : 1);
     await db.query(
       `INSERT INTO ws_reviews(org_id,project_id,account_id,report_time,accepted,comment)
- SELECT org_id,id,$3,reported_at,$4,$5 FROM ws_projects WHERE org_id=$1 AND id=$2`,
-      [...base, accepted, comment]
+ VALUES($1,$2,$3,$4,$5,$6)`,
+      [...base, requested, accepted, comment]
     );
     return;
   }

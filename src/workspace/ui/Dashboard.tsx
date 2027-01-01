@@ -14,12 +14,11 @@ import {
 } from "lucide-react";
 import { type Summary, admin, statuses, plans, setupLabels } from "../model";
 import { ProjectForm } from "./Workflows";
-import { Empty, Progress, day, n, pct, useWork } from "./common";
+import { Empty, day, n, useWork } from "./common";
 function ProjectCard({ p }: { p: Summary }) {
   const { go, data } = useWork();
   const current = p.stages?.[p.stage ?? 0];
   const customer = data.org.role === "client";
-  const value = customer || p.mode === "manual" ? p.reported : p.calculated;
   return (
     <button className="tile panel" onClick={() => go("project", p.id)}>
       <div className="between">
@@ -38,15 +37,6 @@ function ProjectCard({ p }: { p: Summary }) {
         {p.name}
         <ArrowUpLeft size={16} />
       </h3>
-      {(!customer || p.reported !== undefined) && (
-        <div className="stack thin">
-          <div className="between">
-            <small>{customer || p.mode === "manual" ? "گزارش تأییدشده" : "پیشرفت کار"}</small>
-            <b>{pct(value)}</b>
-          </div>
-          <Progress value={value} />
-        </div>
-      )}
       <div className="between">
         <small>
           {p.deadline ? (
@@ -148,7 +138,7 @@ export function Dashboard({ view }: { view: string }) {
               <h1>{customer ? "پروژه‌های شما" : "سلام، " + user.name.split(" ")[0]}</h1>
               <p className="muted">
                 {customer
-                  ? "گزارش‌ها، تحویل‌ها و گفت‌وگوهای مشترک با " + org.name
+                  ? "فایل‌ها، بازخوردها و گفت‌وگوهای مشترک با " + org.name
                   : org.role === "owner"
                     ? "مدیریت سازمان، اشتراک و پروژه‌ها"
                     : org.role === "admin"

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Pencil, Plus, ClipboardCheck } from "lucide-react";
-import { statuses, weights, priorities, type Project, type Task } from "../model";
+import { statuses, priorities, type Project, type Task } from "../model";
 import { actions, actionLabels, needsReview, type TaskAction } from "../rules";
 import { Dialog, Empty, Submit, options, values, n, day, useWork } from "./common";
 function TaskForm({ p, t, close }: { p: Project; t?: Task; close: () => void }) {
@@ -21,7 +21,6 @@ function TaskForm({ p, t, close }: { p: Project; t?: Task; close: () => void }) 
               action: "task",
               id: t?.id,
               stage: Number(v.stage),
-              weight: Number(v.weight),
               assignee: v.assignee ? Number(v.assignee) : null,
               approval: v.approval === "default" ? null : v.approval === "on",
             })
@@ -73,27 +72,6 @@ function TaskForm({ p, t, close }: { p: Project; t?: Task; close: () => void }) 
             </select>
           </label>
         </div>
-        <fieldset>
-          <legend>وزن وظیفه</legend>
-          <div className="row">
-            {weights.map((w) => (
-              <label className="chip-check" key={w}>
-                <input
-                  type="radio"
-                  name="weight"
-                  value={w}
-                  defaultChecked={(t?.weight ?? 1) === w}
-                />
-                {n(w)}
-              </label>
-            ))}
-          </div>
-          <small>
-            {p.mode === "simple"
-              ? "در حالت ساده همهٔ وظایف سهم یکسان دارند. وزن برای تغییر روش ذخیره می‌شود."
-              : "وزن بیشتر به معنی حجم کار بیشتر است. اولویت تغییری در درصد ایجاد نمی‌کند."}
-          </small>
-        </fieldset>
         <label>
           تأیید تکمیل
           <select
@@ -137,7 +115,7 @@ export function Tasks({ p }: { p: Project }) {
   };
   function decide(t: Task, step: TaskAction) {
     if (step === "return") setBack(t);
-    else if (step !== "cancel" || window.confirm("این وظیفه از محاسبهٔ پیشرفت کنار گذاشته شود؟"))
+    else if (step !== "cancel" || window.confirm("این وظیفه لغو شود؟"))
       void send({ action: "status", id: t.id, step });
   }
   return (
@@ -247,7 +225,7 @@ export function Tasks({ p }: { p: Project }) {
                   {t.feedback && <p className="notice">درخواست اصلاح · {t.feedback}</p>}
                   <div className="between">
                     <small>
-                      وزن {n(t.weight)} · اولویت {priorities[t.priority]} ·{" "}
+                      اولویت {priorities[t.priority]} ·{" "}
                       {t.status === "review"
                         ? "نیازمند بررسی"
                         : (t.approval === null ? "طبق پروژه، " : "استثنا، ") +

@@ -56,7 +56,6 @@ export async function localSample(db: DB, old: string, role: unknown = "owner") 
     action: "createProject",
     org,
     template: template.id,
-    mode: "weighted",
     deadline: null,
     description: "",
     approval: true,
@@ -100,14 +99,6 @@ export async function localSample(db: DB, old: string, role: unknown = "owner") 
       await command(db, user, { ...common, id, action: "status", step, revision: revision++ });
   }
   await command(db, user, { org, project, revision: revision++, action: "stage", stage: 2 });
-  await command(db, user, {
-    org,
-    project,
-    revision: revision++,
-    action: "report",
-    percent: 60,
-    reason: "بازبینی طرح نهایی باقی مانده است.",
-  });
   await command(db, user, {
     org,
     project,

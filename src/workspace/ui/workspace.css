@@ -50,11 +50,8 @@
 .mdr .line.full:hover b{color:var(--accent)}
 .mdr .empty{padding:24px 10px;text-align:center;color:var(--sub);background:#f7f9f9;border-radius:12px}
 .mdr .notice,.mdr .warn,.mdr .flash,.mdr .saved{padding:12px 16px;border-radius:10px;background:var(--tint);color:var(--accent);font-size:13px}
-.mdr .notice .meter{margin-top:12px;background:#fff}
 .mdr .warn,.mdr .flash{background:#fff1ed;color:#993d28}
 .mdr .flash,.mdr .saved{margin-bottom:14px;padding-block:5px}
-.mdr .meter{height:7px;background:#e9efef;border-radius:12px;overflow:hidden}
-.mdr .meter i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .25s}
 .mdr .tag,.mdr .phase{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;background:#eff3f4;color:#415760;font-size:12px;border-radius:8px;font-weight:520}
 .mdr .tag.done{background:#e1f5eb;color:#12694f}
 .mdr .tag.review{background:#fff0d8;color:#924b0e}
@@ -94,6 +91,12 @@
 .mdr .center,.mdr.center{display:grid;place-items:center;padding:30px 16px}
 .mdr .setup{width:min(100%,735px);padding:clamp(20px,4vw,36px)}
 .mdr .narrow{width:min(100%,500px)}
+@media(max-width:480px){
+ .mdr .landing-nav .row {gap:9px}
+ .mdr .landing-nav .product-link {font-size:12px}
+ .mdr .landing-nav .dark {padding:8px 10px}
+ .mdr .landing-nav .dark svg {display:none}
+}
 /* Product overview */
 .mdr.entry{background:#fafbf7;display:flex;flex-direction:column}
 .mdr.entry :is(.landing-nav,.intro,footer){width:min(1200px,90%);margin-inline:auto}
@@ -113,8 +116,7 @@
 .mdr .orbits:after{transform:scale(1.55);opacity:.4}
 .mdr .preview{width:min(405px,88%);padding:26px 28px 16px;background:white;border-radius:20px;box-shadow:0 30px 48px #04191644;transform:rotate(-3deg)}
 .mdr .preview>.between:first-child{font-weight:730;margin-bottom:23px}
-.mdr .preview h3{font-size:18px}
-.mdr .preview .meter{margin:10px 0 14px}
+.mdr .preview h3{font-size:18px;margin-bottom:14px}
 .mdr .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
 .mdr .tags>*{display:inline-flex;gap:5px;align-items:center;padding:5px 10px;color:#5f7878;background:#f0f5f5;border-radius:8px;font-size:11px}
 .mdr .tags b{background:#e2f6cc;color:#345a2e}
@@ -148,8 +150,6 @@
 .mdr .tile h3{justify-content:space-between}
 .mdr .tile h3 svg{color:var(--sub);flex-shrink:0}
 .mdr .project-head{gap:22px}
-.mdr .score{min-width:210px;display:grid;gap:9px}
-.mdr .score b{font-size:22px}
 .mdr .steps{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
 .mdr .steps>*{font-size:13px;font-weight:550;border-radius:10px;display:inline-flex;gap:9px;align-items:center;justify-content:center;padding:9px 13px;flex:1 1 max-content;background:#f2f5f5;color:#496169;border:1px solid transparent}
 .mdr .steps button:hover,.mdr .steps .selected{background:var(--tint);border-color:var(--accent);color:var(--accent);opacity:1}
@@ -184,7 +184,6 @@
  .mdr .pitch>.row button{padding:12px 15px}
  .mdr.entry footer{font-size:12px;justify-content:flex-start}
  .mdr .two{grid-template-columns:minmax(0,1fr)}
- .mdr .score{width:100%}
  .mdr .desktop{display:none}
  .mdr .tabs{gap:14px}
  .mdr .board{padding:20px 15px}

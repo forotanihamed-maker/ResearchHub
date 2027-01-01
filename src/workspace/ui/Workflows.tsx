@@ -7,7 +7,6 @@ import {
   preset,
   stageColors,
   phaseLabels,
-  modes,
   type Template,
   type Stage,
   type Project,
@@ -202,7 +201,7 @@ export function Templates() {
   );
 }
 const sharing = {
-  share_progress: "درصد تأییدشده و امکان ثبت نظر",
+  share_feedback: "درخواست بازخورد و ثبت نظر مشتری دربارهٔ تحویل",
   share_stages: "مراحل و مرحلهٔ فعلی",
   share_deadline: "تاریخ تحویل",
   share_files: "فایل‌هایی که برای مشتری منتشر شده‌اند",
@@ -217,7 +216,6 @@ export function ProjectForm({ project: p, close }: { project?: Project; close: (
   const available = members.filter((m) => m.active);
   const chosen = available.filter((m) => team.includes(m.id));
   const [template, choose] = useState(templates[0]?.id);
-  const [mode, method] = useState(p?.mode ?? "weighted");
   const stages = p?.stages ?? templates.find((t) => t.id === template)?.stages;
   return (
     <Dialog close={close} title={p ? "تنظیمات پروژه" : "پروژهٔ جدید"}>
@@ -241,7 +239,6 @@ export function ProjectForm({ project: p, close }: { project?: Project; close: (
                   { title: v["title-" + m.id], responsibility: v["responsibility-" + m.id] },
                 ])
             ),
-            mode,
             approval: f.has("approval"),
             ...Object.fromEntries(Object.keys(sharing).map((k) => [k, f.has(k)])),
           });
@@ -372,19 +369,6 @@ export function ProjectForm({ project: p, close }: { project?: Project; close: (
             </div>
           </fieldset>
         )}
-        <label>
-          روش محاسبه پیشرفت
-          <select value={mode} onChange={(e) => method(e.target.value as Project["mode"])}>
-            {options(modes)}
-          </select>
-          <small>
-            {mode === "manual"
-              ? "درصد گزارش‌شده را مدیر وارد می‌کند. برآورد وزنی برای مقایسه باقی می‌ماند."
-              : mode === "simple"
-                ? "هر وظیفه یک سهم دارد."
-                : "درصد بر اساس وزن وظایف تکمیل‌شده محاسبه می‌شود."}
-          </small>
-        </label>
         <label className="checkbox">
           <input type="checkbox" defaultChecked={p?.approval ?? true} name="approval" />
           تکمیل وظایف به تأیید مدیر نیاز دارد
@@ -409,8 +393,8 @@ export function ProjectForm({ project: p, close }: { project?: Project; close: (
           </fieldset>
         ) : (
           <small>
-            اطلاعات پروژه در آغاز خصوصی است. پس از ایجاد، نمایش گزارش و فایل‌ها را در تنظیمات مدیریت
-            کنید.
+            اطلاعات پروژه در آغاز خصوصی است. پس از ایجاد، دریافت بازخورد و نمایش فایل‌ها را در
+            تنظیمات مدیریت کنید.
           </small>
         )}
         <Submit>{p ? "ذخیره تغییرات" : "ایجاد پروژه"}</Submit>

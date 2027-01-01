@@ -128,7 +128,7 @@ export function Workspace({ local }: { local: boolean }) {
         [
           "settings",
           "status",
-          "report",
+          "requestFeedback",
           "stage",
           "close",
           "task",

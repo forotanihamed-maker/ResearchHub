@@ -13,8 +13,6 @@ export const plans = {
   enterprise: { name: "سازمانی", seats: null },
 } as const;
 export type Plan = keyof typeof plans;
-export const modes = { simple: "وزن یکسان", weighted: "وزن‌دار", manual: "گزارش دستی" };
-export type Mode = keyof typeof modes;
 export const statuses = {
   todo: "شروع نشده",
   doing: "در حال انجام",
@@ -24,7 +22,6 @@ export const statuses = {
 };
 export type Status = keyof typeof statuses;
 export const priorities = { low: "کم", medium: "متوسط", high: "زیاد" };
-export const weights = [1, 2, 3, 5, 8, 13];
 export const colors = ["#087969", "#2459bd", "#7450bf", "#ae4827", "#a33162", "#226578"];
 export const stageColors = [
   "#74829b",
@@ -99,15 +96,12 @@ export type Task = {
   status: Status;
   deadline: string | null;
   approval: boolean | null;
-  weight: number;
   feedback: string;
 };
 export type Timeline = {
   id: number;
   name: string;
   event: string;
-  before_value: number | null;
-  after_value: number | null;
   created_at: string;
 };
 export type Note = { id: number; name: string; body: string; shared: boolean; created_at: string };
@@ -123,7 +117,7 @@ export type Review = {
   accepted: boolean;
   comment: string;
   created_at: string;
-  report_time: string;
+  requested_at: string;
   account_id: number;
 };
 export type Summary = Person & {
@@ -131,12 +125,7 @@ export type Summary = Person & {
   stage?: number;
   stages?: Stage[];
   deadline?: string | null;
-  reported?: number | null;
-  reported_at?: string | null;
-  calculated?: number | null;
-  mode?: Mode;
   review_count?: number;
-  todo_count?: number;
 };
 export type Portal = Summary & {
   revision: number;
@@ -144,6 +133,7 @@ export type Portal = Summary & {
   files: Attachment[];
   reviews: Review[];
   client: true;
+  feedback_requested_at?: string | null;
   share_files: boolean;
 };
 export type Project = Required<Summary> & {
@@ -159,7 +149,8 @@ export type Project = Required<Summary> & {
   files: Attachment[];
   client: false;
   manage: boolean;
-  share_progress: boolean;
+  share_feedback: boolean;
+  feedback_requested_at: string | null;
   share_stages: boolean;
   share_deadline: boolean;
   share_files: boolean;

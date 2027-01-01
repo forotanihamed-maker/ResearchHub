@@ -26,7 +26,6 @@ export function useWork() {
   return state;
 }
 export const n = (num: number) => num.toLocaleString("fa-IR", { maximumFractionDigits: 2 });
-export const pct = (value: number | null | undefined) => (value == null ? "—" : n(value) + "٪");
 export const day = (value?: string | null) =>
   value
     ? new Date(value.length === 10 ? value + "T12:00:00" : value).toLocaleDateString("fa-IR", {
@@ -62,13 +61,6 @@ export function Logo() {
       </svg>
       مدار
     </span>
-  );
-}
-export function Progress({ value }: { value?: number | null }) {
-  return (
-    <div className="meter" aria-label={"پیشرفت " + pct(value)}>
-      <i style={{ width: (value ?? 0) + "%" }} />
-    </div>
   );
 }
 export function Empty({ children }: { children: ReactNode }) {

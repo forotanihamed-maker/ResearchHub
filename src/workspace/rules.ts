@@ -1,4 +1,4 @@
-import type { Mode, Status, Task } from "./model";
+import type { Status, Task } from "./model";
 export class RuleError extends Error {
   constructor(
     message: string,
@@ -16,18 +16,6 @@ export function requireRule(
 }
 export function permit(value: unknown): asserts value {
   requireRule(value, "به این بخش دسترسی ندارید.", 403);
-}
-export function progress(tasks: Pick<Task, "weight" | "status">[], mode: Mode) {
-  let total = 0,
-    done = 0;
-  for (const task of tasks) {
-    if (task.status === "cancelled") continue;
-    const amount = mode === "simple" ? 1 : task.weight;
-    total += amount;
-    if (task.status === "done") done += amount;
-  }
-  // Manual reporting keeps the weighted estimate as a reference for the manager.
-  return total === 0 ? null : Math.floor((done * 10000) / total) / 100;
 }
 export function needsReview(task: { approval: boolean | null }, projectDefault: boolean) {
   return task.approval ?? projectDefault;
