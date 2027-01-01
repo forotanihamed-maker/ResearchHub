@@ -40,6 +40,8 @@
 
 - پروژهٔ `madar` از طریق `vercel git connect` به [ResearchHub](https://github.com/forotanihamed-maker/ResearchHub) متصل شد. شاخهٔ `master`، ریشهٔ مخزن، تنظیم‌های پیش‌فرض Next.js و دامنهٔ اصلی در Vercel تأیید شدند. [روند انتشار](docs/OPERATIONS.md#github-deploy) جایگزین ارسال دستی است.
 - پیش از انتشار، `git fetch origin master` همسانی دو شاخه را در `17630c3` و `git push --dry-run` دسترسی ارسال را تأیید کرد. هر ۶۶ فایل برنامه و منابع انتشار دستی با نسخهٔ محلی یکسان بودند.
+- [کامیت 04b9d1a](https://github.com/forotanihamed-maker/ResearchHub/commit/04b9d1a3d6c0d023a07c35938d007e3c7c7f68f5) با `git push origin master` ارسال شد. `git ls-remote` همان شناسه را نشان داد. [انتشار خودکار مدار](https://vercel.com/forotanihamed-1367s-projects/madar/AUGmMgn1JJpXXr3KsvCn8mgBPqbt) با منبع Git، هدف Production، نصب پیش‌فرض، وضعیت `READY` و دامنهٔ اصلی تأیید شد. ۱۱ بررسی HTTP بالا روی این نسخه تکرار شد و همه موفق بودند.
+- [اجرای Verify Madar](https://github.com/forotanihamed-maker/ResearchHub/actions/runs/53138035712) در GitHub Actions برای همین کامیت، نصب، lint، بررسی نوع، آزمون با PostgreSQL موقت و ساخت نسخه را با موفقیت به پایان رساند. برای بررسی انتشارهای بعدی، وضعیت پروژهٔ `madar` را جدا از پروژهٔ قدیمی متصل به همین مخزن ببینید.
 
 ## موارد باز
 
